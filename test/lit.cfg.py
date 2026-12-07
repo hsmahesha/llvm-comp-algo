@@ -3,6 +3,29 @@
 import os
 
 import lit.formats
+
+# Running lit on a source-tree path (e.g. `llvm-lit dfs-order.ll` from inside
+# test/) finds this file without the generated site config. In that case load
+# the site config from the build directory; it re-enters this file with the
+# build settings in place. The build directory defaults to the sibling
+# `build/` of the repo and can be overridden with
+# `llvm-lit --param build_dir=<dir>` or COMPALGO_BUILD_DIR.
+if not hasattr(config, "compalgo_obj_root"):
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    build_dir = (
+        lit_config.params.get("build_dir")
+        or os.environ.get("COMPALGO_BUILD_DIR")
+        or os.path.join(os.path.dirname(repo_root), "build")
+    )
+    site_cfg = os.path.join(os.path.abspath(build_dir), "test", "lit.site.cfg.py")
+    if not os.path.isfile(site_cfg):
+        lit_config.fatal(
+            f"cannot find {site_cfg}; configure the project first or pass "
+            "--param build_dir=<build dir>"
+        )
+    lit_config.load_config(config, site_cfg)
+    raise SystemExit  # Configuration already completed by the site config.
+
 from lit.llvm import llvm_config
 
 config.name = "CompAlgo"

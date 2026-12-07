@@ -13,6 +13,17 @@ ninja -C ../build
 ninja -C ../build check-compalgo   # lit tests
 ```
 
+Single test or directory, from anywhere in the source tree (`llvm-lit` does
+not rebuild, so run `ninja` first after C++ changes):
+
+```sh
+cd test/GraphAlgorithms
+/home/hsm/workspace/llvm/release/build/bin/llvm-lit -sv dfs-order.ll
+```
+
+The build directory defaults to `../build` next to the repo; override with
+`--param build_dir=<dir>` or `COMPALGO_BUILD_DIR`.
+
 ## Usage
 
 Everything is built into one pass plugin, `CompAlgo.so`, that upstream `opt`
