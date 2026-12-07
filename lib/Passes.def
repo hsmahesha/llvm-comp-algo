@@ -1,0 +1,23 @@
+//===- Passes.def - Registry of CompAlgo passes -----------------*- C++ -*-===//
+//
+// Every analysis and pass provided by the plugin is listed here once. The
+// plugin entry point (Plugin.cpp) expands these macros to register them with
+// opt's pass pipeline parser.
+//
+//===----------------------------------------------------------------------===//
+
+// NOLINTBEGIN
+
+#ifndef FUNCTION_ANALYSIS
+#define FUNCTION_ANALYSIS(NAME, CREATE_PASS)
+#endif
+FUNCTION_ANALYSIS("dfs-order", DFSOrderAnalysis())
+#undef FUNCTION_ANALYSIS
+
+#ifndef FUNCTION_PASS
+#define FUNCTION_PASS(NAME, CREATE_PASS)
+#endif
+FUNCTION_PASS("print<dfs-order>", DFSOrderPrinterPass(errs()))
+#undef FUNCTION_PASS
+
+// NOLINTEND

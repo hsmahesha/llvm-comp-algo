@@ -2,6 +2,8 @@
 
 config.llvm_tools_dir = lit_config.substitute("@LLVM_TOOLS_BINARY_DIR@")
 config.compalgo_tools_dir = "@COMPALGO_TOOLS_DIR@"
+config.compalgo_lib_dir = "@COMPALGO_LIB_DIR@"
+config.llvm_shlib_ext = "@SHLIBEXT@"
 config.compalgo_src_root = "@COMPALGO_SOURCE_DIR@"
 config.compalgo_obj_root = "@COMPALGO_BINARY_DIR@"
 config.python_executable = "@Python3_EXECUTABLE@"

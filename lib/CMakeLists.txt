@@ -1,6 +1,13 @@
-# Algorithm libraries go here, e.g.
-#   add_subdirectory(Dominators)
-#   add_subdirectory(SSA)
+# All algorithms are built into a single pass plugin that upstream `opt`
+# loads at runtime:
+#   opt -load-pass-plugin=<build>/lib/CompAlgo.so -passes='print<dfs-order>' ...
 #
-# Each one typically uses:
-#   add_llvm_library(CompAlgoXXX Foo.cpp LINK_COMPONENTS Core Support)
+# To add an algorithm: add its .cpp here and register its passes in Passes.def.
+add_llvm_library(CompAlgo MODULE
+  Plugin.cpp
+
+  # Graph algorithms
+  GraphAlgorithms/DFSOrder.cpp
+
+  PLUGIN_TOOL opt
+)

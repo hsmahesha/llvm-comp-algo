@@ -38,6 +38,7 @@ link_directories(${LLVM_BUILD_LIBRARY_DIR})
 set(COMPALGO_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(COMPALGO_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR})
 set(COMPALGO_TOOLS_DIR  ${CMAKE_BINARY_DIR}/bin)
+set(COMPALGO_LIB_DIR    ${CMAKE_BINARY_DIR}/lib)
 
 include_directories(${COMPALGO_SOURCE_DIR}/include)
 include_directories(${COMPALGO_BINARY_DIR}/include)
@@ -47,5 +48,4 @@ set(LLVM_EXTERNAL_LIT "${LLVM_TOOLS_BINARY_DIR}/llvm-lit" CACHE STRING "Command 
 set(LLVM_LIT_ARGS "-sv" CACHE STRING "Default options for lit")
 
 add_subdirectory(lib)
-add_subdirectory(tools)
 add_subdirectory(test)

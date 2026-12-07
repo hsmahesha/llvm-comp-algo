@@ -19,4 +19,10 @@ llvm_config.use_default_substitutions()  # FileCheck, not, count, ...
 tool_dirs = [config.compalgo_tools_dir, config.llvm_tools_dir]
 llvm_config.add_tool_substitutions(["opt", "llc", "llvm-as", "llvm-dis"], tool_dirs)
 llvm_config.with_environment("PATH", config.llvm_tools_dir, append_path=True)
+
+# The pass plugin containing all CompAlgo passes:
+#   RUN: opt -load-pass-plugin=%compalgo_plugin -passes='print<dfs-order>' ...
+config.substitutions.append(
+    ("%compalgo_plugin",
+     os.path.join(config.compalgo_lib_dir, "CompAlgo" + config.llvm_shlib_ext)))
 llvm_config.with_environment("PATH", config.compalgo_tools_dir, append_path=True)
