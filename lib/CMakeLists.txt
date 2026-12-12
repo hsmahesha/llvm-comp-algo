@@ -8,6 +8,7 @@ add_llvm_library(CompAlgo MODULE
 
   # Analyses: compute facts about the IR, never change it.
   Analysis/DFSOrder.cpp
+  Analysis/DomTree.cpp
   Analysis/DominatorsCHK.cpp
   Analysis/DominatorsIterative.cpp
   Analysis/EdgeClassification.cpp

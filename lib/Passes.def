@@ -28,6 +28,7 @@ FUNCTION_ANALYSIS("edge-classification", EdgeClassificationAnalysis())
 FUNCTION_ANALYSIS("scc", SCCAnalysis())
 FUNCTION_ANALYSIS("dom-iterative", IterativeDominatorsAnalysis())
 FUNCTION_ANALYSIS("dom-chk", CHKDominatorsAnalysis())
+FUNCTION_ANALYSIS("dom-tree", DomTreeAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -40,6 +41,7 @@ FUNCTION_PASS("print<edge-classification>",
 FUNCTION_PASS("print<scc>", SCCPrinterPass(errs()))
 FUNCTION_PASS("print<dom-iterative>", IterativeDominatorsPrinterPass(errs()))
 FUNCTION_PASS("print<dom-chk>", CHKDominatorsPrinterPass(errs()))
+FUNCTION_PASS("print<dom-tree>", DomTreePrinterPass(errs()))
 // Transforms.
 #undef FUNCTION_PASS
 

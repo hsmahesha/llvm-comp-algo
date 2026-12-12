@@ -32,6 +32,7 @@ is the one used here, and any non-obvious line has a comment saying why.
 | Strongly connected components (Tarjan) | `print<scc>` | reachability, SCCs, condensation DAG, lowlink, reverse topological order | [SCC.h](include/CompAlgo/Analysis/SCC.h) |
 | Dominators, part 1: iterative dataflow | `print<dom-iterative>` | dominance, idom, dominator tree, dataflow equations, fixed-point iteration | [DominatorsIterative.h](include/CompAlgo/Analysis/DominatorsIterative.h) |
 | Dominators, part 2: Cooper-Harvey-Kennedy | `print<dom-chk>` | idom as a tree, intersection by walking up the tree, RPO numbering | [DominatorsCHK.h](include/CompAlgo/Analysis/DominatorsCHK.h) |
+| Dominators, part 3: the dominator tree | `print<dom-tree>` | children and levels from idoms, O(1) dominance by DFS intervals, nearest common dominator | [DomTree.h](include/CompAlgo/Analysis/DomTree.h) |
 
 ### Transforms
 
