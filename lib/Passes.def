@@ -25,6 +25,7 @@
 #endif
 FUNCTION_ANALYSIS("dfs-order", DFSOrderAnalysis())
 FUNCTION_ANALYSIS("edge-classification", EdgeClassificationAnalysis())
+FUNCTION_ANALYSIS("scc", SCCAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -34,6 +35,7 @@ FUNCTION_ANALYSIS("edge-classification", EdgeClassificationAnalysis())
 FUNCTION_PASS("print<dfs-order>", DFSOrderPrinterPass(errs()))
 FUNCTION_PASS("print<edge-classification>",
               EdgeClassificationPrinterPass(errs()))
+FUNCTION_PASS("print<scc>", SCCPrinterPass(errs()))
 // Transforms.
 #undef FUNCTION_PASS
 
