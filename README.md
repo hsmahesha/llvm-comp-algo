@@ -38,10 +38,17 @@ is the one used here, and any non-obvious line has a comment saying why.
 
 ### Transforms
 
-None yet.
+| Algorithm | Pass | Concepts | Source |
+|---|---|---|---|
+| SSA construction (our mem2reg) | `ssa-construction`, `ssa-construction-minimal` | SSA and phis, promotable allocas, iterated dominance frontier (DF+), minimal vs pruned SSA, liveness, renaming along the dominator tree | [SSAConstruction.h](include/CompAlgo/Transforms/SSAConstruction.h) |
 
-Planned: SSA construction (with iterated dominance frontiers), and later
-classic optimizations such as GVN.
+Planned: classic optimizations on SSA, such as GVN.
+
+Transforms are run like any opt pass and their output is IR:
+
+```sh
+opt -load-pass-plugin=build/lib/CompAlgo.so -passes=ssa-construction -S my.ll
+```
 
 ## How to study an algorithm
 
@@ -123,7 +130,6 @@ test/Analysis/                 lit/FileCheck tests, run through opt
 test/Transforms/
 ```
 
-The `Transforms/` folders appear with the first transform.
 
 ### Where the algorithm code lives
 

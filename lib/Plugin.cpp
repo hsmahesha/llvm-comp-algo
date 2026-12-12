@@ -39,6 +39,7 @@
 #include "CompAlgo/Analysis/DominatorsIterative.h"
 #include "CompAlgo/Analysis/EdgeClassification.h"
 #include "CompAlgo/Analysis/SCC.h"
+#include "CompAlgo/Transforms/SSAConstruction.h"
 
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Plugins/PassPlugin.h"

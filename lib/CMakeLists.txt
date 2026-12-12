@@ -17,6 +17,7 @@ add_llvm_library(CompAlgo MODULE
   Analysis/SCC.cpp
 
   # Transforms: change the IR.
+  Transforms/SSAConstruction.cpp
 
   PLUGIN_TOOL opt
 )

@@ -47,6 +47,9 @@ FUNCTION_PASS("print<dom-tree>", DomTreePrinterPass(errs()))
 FUNCTION_PASS("print<df-cytron>", CytronDominanceFrontierPrinterPass(errs()))
 FUNCTION_PASS("print<df-chk>", CHKDominanceFrontierPrinterPass(errs()))
 // Transforms.
+FUNCTION_PASS("ssa-construction", SSAConstructionPass(/*Pruned=*/true))
+FUNCTION_PASS("ssa-construction-minimal",
+              SSAConstructionPass(/*Pruned=*/false))
 #undef FUNCTION_PASS
 
 // NOLINTEND
