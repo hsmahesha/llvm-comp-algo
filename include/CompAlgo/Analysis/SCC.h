@@ -198,6 +198,46 @@
 //   * Another well-known algorithm, Kosaraju's, finds SCCs with two DFS
 //     runs, the second on the reversed graph. Tarjan's needs only one.
 //
+// 7. INTERVIEW NOTES
+// ------------------
+// Key facts:
+//   * SCC: a largest set of nodes that can all reach each other. Every
+//     node is in exactly one SCC; every cycle lies inside one SCC.
+//   * The condensation (each SCC shrunk to one node) is a DAG.
+//   * Tarjan: one DFS, O(nodes + edges), SCCs come out sinks first (reverse
+//     topological order of the condensation).
+//   * Kosaraju: two DFS runs, the second on the reversed graph in order of
+//     decreasing finish time from the first. Also O(nodes + edges); simpler
+//     to state, but needs the reversed graph and two passes.
+//
+// Questions you may be asked:
+//   * "Find the SCCs of this graph." Trace Tarjan with pre, low and the
+//     pending stack, as in the worked example.
+//   * "What is the lowlink, and why does lowlink == preorder mean root?"
+//     Step 3.
+//   * "Why ignore edges into SCCs that are already finished?" Step 4 and
+//     the s -> exit edge of the worked example: such an edge leads out of
+//     the current SCC and would make a root look like a non-root.
+//   * "How do you find recursive functions?" SCCs of the call graph: a
+//     function is recursive if its SCC has a cycle (several functions, or
+//     one that calls itself).
+//   * "In what order does an inliner visit functions, and why SCCs?"
+//     Bottom-up over call-graph SCCs (callees first), so a callee is
+//     already optimized when it is inlined; mutually recursive functions
+//     are handled together as one SCC.
+//   * "Is an SCC of a CFG a loop?" Not necessarily one natural loop: nested
+//     loops share one SCC, and an irreducible cycle is an SCC but not a
+//     natural loop.
+//
+// Common mistakes:
+//   * Not ignoring edges into finished SCCs.
+//   * Forgetting to pass a child's lowlink up to its parent (the tree edge
+//     rule).
+//   * Popping only the root instead of everything above it on the pending
+//     stack.
+//   * Calling every trivial SCC a cycle: a single node is a cycle only
+//     with a self-loop.
+//
 // REFERENCES
 // ----------
 //   * R. E. Tarjan. "Depth-first search and linear graph algorithms". SIAM

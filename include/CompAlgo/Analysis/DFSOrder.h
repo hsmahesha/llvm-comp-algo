@@ -117,6 +117,46 @@
 // with assertions enabled, DFSOrderAnalysis checks its result against
 // llvm::post_order().
 //
+// INTERVIEW NOTES
+// ---------------
+// Key facts:
+//   * Preorder: order of discovery. Postorder: order of finishing. RPO:
+//     postorder reversed. All three take O(nodes + edges) to compute.
+//   * In RPO, every edge goes forward except back edges (see
+//     EdgeClassification.h). For a graph without cycles (a DAG), RPO is
+//     therefore a topological order: this is the DFS way to topologically
+//     sort.
+//   * Forward dataflow problems iterate in RPO; backward problems
+//     (liveness) iterate in postorder.
+//   * The orders are not unique: they depend on the order in which
+//     successors are explored.
+//
+// Questions you may be asked:
+//   * "Give the preorder, postorder and RPO of this CFG." Trace the DFS,
+//     writing a node down when it is discovered (preorder) and when it is
+//     finished (postorder), exactly as in the worked example.
+//   * "Is RPO the same as preorder?" No. In the if/else example, preorder
+//     visits join before else; RPO puts join after both of its
+//     predecessors.
+//   * "Why reverse postorder and not just postorder for forward dataflow?"
+//     Forward problems need predecessors first; postorder puts successors
+//     first, which suits backward problems.
+//   * "Why write DFS iteratively in a compiler?" Recursion depth grows with
+//     the longest path in the CFG, and huge generated functions can
+//     overflow the native stack.
+//   * "Can you get postorder from a plain stack of nodes, pushing all
+//     successors at once?" Not directly: such a stack forgets when a node's
+//     successors are all finished. Each stack entry must remember where it
+//     is in its successor list (StackFrame above), or the node must be
+//     pushed again as a "finish" marker.
+//
+// Common mistakes:
+//   * Confusing RPO with preorder.
+//   * Appending to the postorder when a node is discovered, not finished.
+//   * Marking a node visited when it is popped instead of when it is
+//     discovered, which visits nodes more than once.
+//   * Forgetting that unreachable blocks are in none of the orders.
+//
 // REFERENCES
 // ----------
 //   * Cormen, Leiserson, Rivest, Stein. "Introduction to Algorithms",

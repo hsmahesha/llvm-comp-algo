@@ -161,6 +161,46 @@
 //   * Edges out of blocks that are unreachable from the entry are never
 //     looked at by DFS, so they get no classification.
 //
+// INTERVIEW NOTES
+// ---------------
+// Key facts:
+//   * Four kinds: tree (DFS goes to a new node), back (to an ancestor or
+//     itself), forward (to a non-child descendant), cross (to a node in an
+//     already finished subtree, always one with a smaller preorder number).
+//   * A directed graph has a cycle if and only if DFS finds a back edge.
+//   * The tree edges form a spanning tree of the reachable nodes, so there
+//     are exactly (reachable nodes - 1) of them.
+//   * In RPO, only back edges point backward (see WHERE COMPILERS USE THIS).
+//   * The kinds can also be read off afterwards from preorder (pre) and
+//     postorder (post) numbers. U is an ancestor of V exactly when
+//     pre(U) <= pre(V) and post(V) <= post(U): V's discover..finish
+//     interval nests inside U's (the "parenthesis" property). For a
+//     non-tree edge U -> V: back if V is an ancestor of U, forward if U is
+//     an ancestor of V, cross otherwise.
+//   * In an *undirected* graph, DFS only produces tree and back edges.
+//
+// Questions you may be asked:
+//   * "Classify the edges of this CFG." Trace the DFS, keeping each node's
+//     state and preorder number, as in the worked example.
+//   * "How do you detect a cycle in a directed graph?" DFS, and look for
+//     an edge to an Active (gray) node.
+//   * "Why three states? Isn't 'visited' enough?" No: with only visited /
+//     not visited you cannot tell a back edge (target on the current path)
+//     from a cross or forward edge (target finished).
+//   * "Is a DFS back edge the same as a loop back edge?" Careful with the
+//     terms. In loop analysis, a "back edge" usually means an edge whose
+//     target dominates its source (a natural loop's latch -> header; some
+//     books call the DFS kind a "retreating" edge). For reducible CFGs the
+//     two sets are the same, whatever the DFS order; for irreducible CFGs
+//     they differ.
+//
+// Common mistakes:
+//   * Classifying an edge after discovering its target, when the target's
+//     state has already changed.
+//   * Telling forward from cross by "visited" alone instead of comparing
+//     preorder numbers.
+//   * Assuming the classification is unique: it depends on the DFS order.
+//
 // REFERENCES
 // ----------
 //   * Cormen, Leiserson, Rivest, Stein. "Introduction to Algorithms",

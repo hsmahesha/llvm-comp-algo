@@ -12,6 +12,9 @@ that interviews ask about, rather than advanced variants. Each algorithm is
   need it, a worked example traced by hand, and how the code works;
 - **implemented simply**, as a readable pass using LLVM's real
   infrastructure (IR, CFG, pass manager), not a toy IR;
+- **interview-ready**: each explanation ends with INTERVIEW NOTES, listing
+  the key facts, the questions typically asked with short answers, and
+  common mistakes;
 - **tested** with small, hand-checked LLVM IR examples, and where LLVM
   has its own version of the algorithm, cross-checked against it.
 
