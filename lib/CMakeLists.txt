@@ -6,8 +6,10 @@
 add_llvm_library(CompAlgo MODULE
   Plugin.cpp
 
-  # Graph algorithms
-  GraphAlgorithms/DFSOrder.cpp
+  # Analyses: compute facts about the IR, never change it.
+  Analysis/DFSOrder.cpp
+
+  # Transforms: change the IR.
 
   PLUGIN_TOOL opt
 )

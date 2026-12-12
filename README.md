@@ -19,19 +19,28 @@ is the one used here, and any non-obvious line has a comment saying why.
 
 ## Algorithms
 
+### Analyses
+
 | Algorithm | Pass | Concepts | Source |
 |---|---|---|---|
-| DFS orderings | `print<dfs-order>` | preorder, postorder, reverse postorder (RPO), reachability | [DFSOrder.h](include/CompAlgo/GraphAlgorithms/DFSOrder.h) |
+| DFS orderings | `print<dfs-order>` | preorder, postorder, reverse postorder (RPO), reachability | [DFSOrder.h](include/CompAlgo/Analysis/DFSOrder.h) |
 
-Planned next: edge classification (back edges), strongly connected
-components, dominators, dominance frontiers, SSA construction.
+### Transforms
+
+None yet.
+
+Planned: edge classification (back edges), strongly connected components,
+dominators, dominance frontiers, SSA construction, and later classic
+optimizations such as GVN.
 
 ## How to study an algorithm
 
-1. **Read** the header in `include/CompAlgo/<Area>/`. Its top comment
-   teaches the algorithm; the code below it implements exactly that.
-2. **Trace** a test from `test/<Area>/` by hand. Each test is a small
-   function with the expected answer in its `CHECK` lines.
+1. **Read** the algorithm's header in `include/CompAlgo/Analysis/` or
+   `include/CompAlgo/Transforms/`. Its top comment teaches the algorithm;
+   the code implements exactly that.
+2. **Trace** its test in `test/Analysis/` or `test/Transforms/` by hand.
+   Each test is a small function with the expected answer in its `CHECK`
+   lines.
 3. **Run** the pass on your own IR and compare with what you expected:
    ```sh
    opt -load-pass-plugin=build/lib/CompAlgo.so \
@@ -71,7 +80,7 @@ To run a single test or directory, call `llvm-lit` from the LLVM build on a
 source path (it does not rebuild, so run `ninja` first after C++ changes):
 
 ```sh
-cd llvm-comp-algo/test/GraphAlgorithms
+cd llvm-comp-algo/test/Analysis
 <llvm-build>/bin/llvm-lit -sv dfs-order.ll
 ```
 
@@ -82,20 +91,29 @@ lit looks for this project's build in `build/` next to the repository; use
 
 All algorithms are compiled into **one pass plugin**, `CompAlgo.so`, which
 an unmodified upstream `opt` loads with `-load-pass-plugin`. There are no
-custom driver tools. Each algorithm is an **analysis** (computes a result
-other passes can ask for) plus a **printer pass** `print<...>` (prints the
-result, which is what the tests check). This mirrors upstream LLVM, e.g.
-`DominatorTreeAnalysis` and `print<domtree>`.
+custom driver tools. As in upstream LLVM, algorithms come in two kinds:
+
+- **Analysis**: computes facts about the IR and never changes it (DFS
+  orders, dominators, loops, dataflow). It is an analysis pass, whose
+  result other passes request, plus a **printer pass** `print<...>` that
+  prints the result. Tests check the printed output. Upstream example:
+  `DominatorTreeAnalysis` and `print<domtree>`.
+- **Transform**: changes the IR (SSA construction, GVN, dead code
+  elimination). It is a pass run by name, e.g. `-passes=compalgo-gvn`.
+  Tests run it with `opt -S` and check the resulting IR.
 
 ```
-include/CompAlgo/<Area>/   algorithm + pass declarations, with the explanation
-lib/<Area>/                pass implementations
-lib/Passes.def             list of every pass exposed to opt
-lib/Plugin.cpp             plugin entry point; registers what Passes.def lists
-test/<Area>/               lit/FileCheck tests, run through opt
+include/CompAlgo/Analysis/     analyses: algorithm + pass declarations, with the explanation
+include/CompAlgo/Transforms/   transforms: pass declarations, with the explanation
+lib/Analysis/                  analysis pass implementations
+lib/Transforms/                transform pass implementations
+lib/Passes.def                 list of every pass exposed to opt
+lib/Plugin.cpp                 plugin entry point; registers what Passes.def lists
+test/Analysis/                 lit/FileCheck tests, run through opt
+test/Transforms/
 ```
 
-`<Area>` groups related algorithms; `GraphAlgorithms` is the first.
+The `Transforms/` folders appear with the first transform.
 
 ### Where the algorithm code lives
 
@@ -108,14 +126,17 @@ test/<Area>/               lit/FileCheck tests, run through opt
 
 ## Adding an algorithm
 
-1. Header in `include/CompAlgo/<Area>/`, source in `lib/<Area>/`, both with
-   the standard LLVM file header and license lines (copy an existing file).
+1. Decide whether it is an analysis or a transform, then put the header in
+   `include/CompAlgo/Analysis/` or `include/CompAlgo/Transforms/` and the
+   source in the matching `lib/` folder. Both get the standard LLVM file
+   header and license lines (copy an existing file).
 2. The header's top comment teaches the algorithm: what it computes, why
    compilers need it, a worked example, how the code works, references.
-3. Add the source to `lib/CMakeLists.txt` and register the analysis and
-   printer in `lib/Passes.def`.
-4. Add tests under `test/<Area>/` covering the interesting shapes (loops,
-   unreachable code, irreducible control flow, ...).
+3. Add the source to `lib/CMakeLists.txt` and register it in
+   `lib/Passes.def`: an analysis as `FUNCTION_ANALYSIS` plus its
+   `print<...>` printer as `FUNCTION_PASS`; a transform as `FUNCTION_PASS`.
+4. Add tests under the matching `test/` folder covering the interesting
+   shapes (loops, unreachable code, irreducible control flow, ...).
 5. Follow the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html);
    run `clang-format` on changed C++ files.
 

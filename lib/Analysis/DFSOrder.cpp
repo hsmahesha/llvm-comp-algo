@@ -7,8 +7,7 @@
 //===----------------------------------------------------------------------===//
 //
 // Pass wrappers around the DFSOrder algorithm. The algorithm itself, with the
-// explanation of how it works, is in include/CompAlgo/GraphAlgorithms/
-// DFSOrder.h.
+// explanation of how it works, is in include/CompAlgo/Analysis/DFSOrder.h.
 //
 // DFSOrderAnalysis runs DFSOrder on a function's CFG. DFSOrderPrinterPass
 // prints the result, which is what the lit tests check:
@@ -22,7 +21,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#include "CompAlgo/GraphAlgorithms/DFSOrder.h"
+#include "CompAlgo/Analysis/DFSOrder.h"
 
 #include "llvm/ADT/PostOrderIterator.h"
 #include "llvm/IR/CFG.h"

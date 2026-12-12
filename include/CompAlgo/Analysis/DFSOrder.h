@@ -120,8 +120,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-#ifndef COMPALGO_GRAPHALGORITHMS_DFSORDER_H
-#define COMPALGO_GRAPHALGORITHMS_DFSORDER_H
+#ifndef COMPALGO_ANALYSIS_DFSORDER_H
+#define COMPALGO_ANALYSIS_DFSORDER_H
 
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/DenseSet.h"
@@ -239,4 +239,4 @@ public:
 
 } // namespace compalgo
 
-#endif // COMPALGO_GRAPHALGORITHMS_DFSORDER_H
+#endif // COMPALGO_ANALYSIS_DFSORDER_H

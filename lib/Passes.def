@@ -10,6 +10,12 @@
 // plugin entry point (Plugin.cpp) expands these macros to register them with
 // opt's pass pipeline parser.
 //
+//   FUNCTION_ANALYSIS - an analysis: computes a result that passes request
+//                       with FAM.getResult<...>(F). Not runnable on its own.
+//   FUNCTION_PASS     - anything opt can run with -passes=NAME: printer
+//                       passes for analyses (`print<...>`) and transforms
+//                       that change the IR.
+//
 //===----------------------------------------------------------------------===//
 
 // NOLINTBEGIN
@@ -23,7 +29,9 @@ FUNCTION_ANALYSIS("dfs-order", DFSOrderAnalysis())
 #ifndef FUNCTION_PASS
 #define FUNCTION_PASS(NAME, CREATE_PASS)
 #endif
+// Analysis printers.
 FUNCTION_PASS("print<dfs-order>", DFSOrderPrinterPass(errs()))
+// Transforms.
 #undef FUNCTION_PASS
 
 // NOLINTEND
