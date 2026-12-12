@@ -33,13 +33,15 @@ is the one used here, and any non-obvious line has a comment saying why.
 | Dominators, part 1: iterative dataflow | `print<dom-iterative>` | dominance, idom, dominator tree, dataflow equations, fixed-point iteration | [DominatorsIterative.h](include/CompAlgo/Analysis/DominatorsIterative.h) |
 | Dominators, part 2: Cooper-Harvey-Kennedy | `print<dom-chk>` | idom as a tree, intersection by walking up the tree, RPO numbering | [DominatorsCHK.h](include/CompAlgo/Analysis/DominatorsCHK.h) |
 | Dominators, part 3: the dominator tree | `print<dom-tree>` | children and levels from idoms, O(1) dominance by DFS intervals, nearest common dominator | [DomTree.h](include/CompAlgo/Analysis/DomTree.h) |
+| Dominance frontiers, part 1: Cytron et al. | `print<df-cytron>` | dominance frontier, why phis go there, DF_local and DF_up, bottom-up dominator tree walk | [DominanceFrontierCytron.h](include/CompAlgo/Analysis/DominanceFrontierCytron.h) |
+| Dominance frontiers, part 2: Cooper-Harvey-Kennedy | `print<df-chk>` | join points, walking up from each predecessor to the idom | [DominanceFrontierCHK.h](include/CompAlgo/Analysis/DominanceFrontierCHK.h) |
 
 ### Transforms
 
 None yet.
 
-Planned: dominance frontiers, SSA construction, and later classic
-optimizations such as GVN.
+Planned: SSA construction (with iterated dominance frontiers), and later
+classic optimizations such as GVN.
 
 ## How to study an algorithm
 

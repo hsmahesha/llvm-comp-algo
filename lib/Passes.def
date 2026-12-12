@@ -29,6 +29,8 @@ FUNCTION_ANALYSIS("scc", SCCAnalysis())
 FUNCTION_ANALYSIS("dom-iterative", IterativeDominatorsAnalysis())
 FUNCTION_ANALYSIS("dom-chk", CHKDominatorsAnalysis())
 FUNCTION_ANALYSIS("dom-tree", DomTreeAnalysis())
+FUNCTION_ANALYSIS("df-cytron", CytronDominanceFrontierAnalysis())
+FUNCTION_ANALYSIS("df-chk", CHKDominanceFrontierAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -42,6 +44,8 @@ FUNCTION_PASS("print<scc>", SCCPrinterPass(errs()))
 FUNCTION_PASS("print<dom-iterative>", IterativeDominatorsPrinterPass(errs()))
 FUNCTION_PASS("print<dom-chk>", CHKDominatorsPrinterPass(errs()))
 FUNCTION_PASS("print<dom-tree>", DomTreePrinterPass(errs()))
+FUNCTION_PASS("print<df-cytron>", CytronDominanceFrontierPrinterPass(errs()))
+FUNCTION_PASS("print<df-chk>", CHKDominanceFrontierPrinterPass(errs()))
 // Transforms.
 #undef FUNCTION_PASS
 
