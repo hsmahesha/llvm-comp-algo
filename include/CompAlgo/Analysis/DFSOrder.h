@@ -86,13 +86,19 @@
 // blocks can make that recursion deep enough to crash the compiler, so this
 // implementation keeps the same information on an explicit stack instead.
 // Each stack entry (StackFrame below) is exactly one active dfs(N) call:
-// the node N plus the position of the next successor to look at. The loop
-// then mimics the recursive version step by step:
+// the node N plus the position of the next successor to look at. The two
+// events of the recursive version become two small helpers:
+//
+//   Discover(N) - the "call" dfs(N): mark N visited, append it to the
+//                 preorder, and push its frame.
+//   Finish()    - the "return" from dfs(N) for the top frame's N: append N
+//                 to the postorder and pop its frame.
+//
+// The loop then mimics the recursive version step by step:
 //
 //   * top frame has a successor left: take it and advance the position.
-//     If it is unvisited, "call" dfs on it by pushing a new frame.
-//   * top frame has no successors left: N is finished ("return" from the
-//     call), so append N to postorder and pop the frame.
+//     If it is unvisited, Discover it.
+//   * top frame has no successors left: Finish it.
 //
 // Each node is pushed once and each edge is looked at once, so the cost is
 // O(nodes + edges).
@@ -187,14 +193,20 @@ private:
       Stack.push_back({N, GT::child_begin(N), GT::child_end(N)});
     };
 
+    // "Return" from dfs(N) for the node N of the top frame: all of N's
+    // successors are explored, so N is finished. It goes into the postorder
+    // and its frame is popped, which resumes the caller's frame below it.
+    auto Finish = [&]() {
+      Postorder.push_back(Stack.back().Node);
+      Stack.pop_back();
+    };
+
     Discover(Entry);
     while (!Stack.empty()) {
       StackFrame &Top = Stack.back();
 
-      // All successors explored: N is finished. "Return" from dfs(N).
       if (Top.NextSucc == Top.EndSucc) {
-        Postorder.push_back(Top.Node);
-        Stack.pop_back();
+        Finish();
         continue;
       }
 
