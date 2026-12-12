@@ -11,7 +11,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 #
 # Point LLVM_DIR at <llvm-build>/lib/cmake/llvm, e.g.
 #   cmake -G Ninja -S . -B ../build \
-#     -DLLVM_DIR=/home/hsm/workspace/llvm/release/build/lib/cmake/llvm
+#     -DLLVM_DIR=<llvm-build>/lib/cmake/llvm
 #===------------------------------------------------------------------------===#
 find_package(LLVM REQUIRED CONFIG)
 

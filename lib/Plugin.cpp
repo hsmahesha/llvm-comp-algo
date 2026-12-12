@@ -1,7 +1,33 @@
 //===- Plugin.cpp - CompAlgo pass plugin entry point ----------------------===//
 //
-// Registers every analysis/pass listed in Passes.def with the new pass manager
-// so that they can be used from `opt -passes=...`.
+// Part of the llvm-comp-algo project, under the Apache License v2.0 with LLVM
+// Exceptions. See LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// Entry point of the CompAlgo pass plugin.
+//
+// All passes of this project are built into one shared library, CompAlgo.so,
+// which an unmodified upstream `opt` loads at runtime:
+//
+//   opt -load-pass-plugin=CompAlgo.so -passes='print<dfs-order>' test.ll
+//
+// When opt loads the library it calls llvmGetPassPluginInfo() (bottom of this
+// file), which hands opt the registerCallbacks() function. opt then calls it
+// with its PassBuilder, and we register two kinds of callbacks:
+//
+//   * analysis registration - tells the analysis manager how to create each
+//     of our analyses, so passes can ask for them with FAM.getResult<...>().
+//   * pipeline parsing - when opt parses `-passes=...` and meets a name it
+//     does not know, it asks us; we add the matching pass and return true.
+//
+// The list of passes itself lives in Passes.def, not here. Each time
+// Passes.def is included below, FUNCTION_ANALYSIS / FUNCTION_PASS are first
+// defined to produce the code needed at that spot, so every pass entry in
+// Passes.def expands into that code. (This is the "X macro" pattern; upstream
+// LLVM registers its own passes the same way, in PassRegistry.def.) Adding a
+// pass therefore means adding one line to Passes.def and nothing here.
 //
 //===----------------------------------------------------------------------===//
 
@@ -15,12 +41,11 @@ using namespace llvm;
 using namespace compalgo;
 
 static void registerCallbacks(PassBuilder &PB) {
-  PB.registerAnalysisRegistrationCallback(
-      [](FunctionAnalysisManager &FAM) {
+  PB.registerAnalysisRegistrationCallback([](FunctionAnalysisManager &FAM) {
 #define FUNCTION_ANALYSIS(NAME, CREATE_PASS)                                   \
   FAM.registerPass([] { return CREATE_PASS; });
 #include "Passes.def"
-      });
+  });
 
   PB.registerPipelineParsingCallback(
       [](StringRef Name, FunctionPassManager &FPM,

@@ -1,5 +1,11 @@
 //===- Passes.def - Registry of CompAlgo passes -----------------*- C++ -*-===//
 //
+// Part of the llvm-comp-algo project, under the Apache License v2.0 with LLVM
+// Exceptions. See LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
 // Every analysis and pass provided by the plugin is listed here once. The
 // plugin entry point (Plugin.cpp) expands these macros to register them with
 // opt's pass pipeline parser.
