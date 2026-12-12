@@ -24,14 +24,14 @@ is the one used here, and any non-obvious line has a comment saying why.
 | Algorithm | Pass | Concepts | Source |
 |---|---|---|---|
 | DFS orderings | `print<dfs-order>` | preorder, postorder, reverse postorder (RPO), reachability | [DFSOrder.h](include/CompAlgo/Analysis/DFSOrder.h) |
+| Edge classification | `print<edge-classification>` | DFS tree; tree, back, forward and cross edges; back edges and loops | [EdgeClassification.h](include/CompAlgo/Analysis/EdgeClassification.h) |
 
 ### Transforms
 
 None yet.
 
-Planned: edge classification (back edges), strongly connected components,
-dominators, dominance frontiers, SSA construction, and later classic
-optimizations such as GVN.
+Planned: strongly connected components, dominators, dominance frontiers,
+SSA construction, and later classic optimizations such as GVN.
 
 ## How to study an algorithm
 

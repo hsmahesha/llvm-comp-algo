@@ -32,6 +32,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "CompAlgo/Analysis/DFSOrder.h"
+#include "CompAlgo/Analysis/EdgeClassification.h"
 
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Plugins/PassPlugin.h"

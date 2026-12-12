@@ -24,6 +24,7 @@
 #define FUNCTION_ANALYSIS(NAME, CREATE_PASS)
 #endif
 FUNCTION_ANALYSIS("dfs-order", DFSOrderAnalysis())
+FUNCTION_ANALYSIS("edge-classification", EdgeClassificationAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -31,6 +32,8 @@ FUNCTION_ANALYSIS("dfs-order", DFSOrderAnalysis())
 #endif
 // Analysis printers.
 FUNCTION_PASS("print<dfs-order>", DFSOrderPrinterPass(errs()))
+FUNCTION_PASS("print<edge-classification>",
+              EdgeClassificationPrinterPass(errs()))
 // Transforms.
 #undef FUNCTION_PASS
 
