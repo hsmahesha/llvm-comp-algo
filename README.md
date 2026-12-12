@@ -1,11 +1,12 @@
 # llvm-comp-algo
 
-**Learn and practice core compiler algorithms by implementing them on top of
-LLVM.**
+**Prepare for compiler engineering interviews by learning and practicing the
+core compiler algorithms, implemented on top of LLVM.**
 
 What LeetCode is for data structures and algorithms, this repository aims to
 be for compiler algorithms: depth-first orderings, dominators, SSA
-construction, dataflow analyses, and more. Each algorithm is
+construction, dataflow analyses, and more. It sticks to the fundamentals
+that interviews ask about, rather than advanced variants. Each algorithm is
 
 - **explained** in plain words in its source file: the idea, why compilers
   need it, a worked example traced by hand, and how the code works;
@@ -26,13 +27,15 @@ is the one used here, and any non-obvious line has a comment saying why.
 | DFS orderings | `print<dfs-order>` | preorder, postorder, reverse postorder (RPO), reachability | [DFSOrder.h](include/CompAlgo/Analysis/DFSOrder.h) |
 | Edge classification | `print<edge-classification>` | DFS tree; tree, back, forward and cross edges; back edges and loops | [EdgeClassification.h](include/CompAlgo/Analysis/EdgeClassification.h) |
 | Strongly connected components (Tarjan) | `print<scc>` | reachability, SCCs, condensation DAG, lowlink, reverse topological order | [SCC.h](include/CompAlgo/Analysis/SCC.h) |
+| Dominators, part 1: iterative dataflow | `print<dom-iterative>` | dominance, idom, dominator tree, dataflow equations, fixed-point iteration | [DominatorsIterative.h](include/CompAlgo/Analysis/DominatorsIterative.h) |
+| Dominators, part 2: Cooper-Harvey-Kennedy | `print<dom-chk>` | idom as a tree, intersection by walking up the tree, RPO numbering | [DominatorsCHK.h](include/CompAlgo/Analysis/DominatorsCHK.h) |
 
 ### Transforms
 
 None yet.
 
-Planned: dominators, dominance frontiers, SSA construction, and later
-classic optimizations such as GVN.
+Planned: dominance frontiers, SSA construction, and later classic
+optimizations such as GVN.
 
 ## How to study an algorithm
 

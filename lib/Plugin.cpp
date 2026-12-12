@@ -32,6 +32,8 @@
 //===----------------------------------------------------------------------===//
 
 #include "CompAlgo/Analysis/DFSOrder.h"
+#include "CompAlgo/Analysis/DominatorsCHK.h"
+#include "CompAlgo/Analysis/DominatorsIterative.h"
 #include "CompAlgo/Analysis/EdgeClassification.h"
 #include "CompAlgo/Analysis/SCC.h"
 

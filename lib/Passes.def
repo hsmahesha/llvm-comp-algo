@@ -26,6 +26,8 @@
 FUNCTION_ANALYSIS("dfs-order", DFSOrderAnalysis())
 FUNCTION_ANALYSIS("edge-classification", EdgeClassificationAnalysis())
 FUNCTION_ANALYSIS("scc", SCCAnalysis())
+FUNCTION_ANALYSIS("dom-iterative", IterativeDominatorsAnalysis())
+FUNCTION_ANALYSIS("dom-chk", CHKDominatorsAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -36,6 +38,8 @@ FUNCTION_PASS("print<dfs-order>", DFSOrderPrinterPass(errs()))
 FUNCTION_PASS("print<edge-classification>",
               EdgeClassificationPrinterPass(errs()))
 FUNCTION_PASS("print<scc>", SCCPrinterPass(errs()))
+FUNCTION_PASS("print<dom-iterative>", IterativeDominatorsPrinterPass(errs()))
+FUNCTION_PASS("print<dom-chk>", CHKDominatorsPrinterPass(errs()))
 // Transforms.
 #undef FUNCTION_PASS
 
