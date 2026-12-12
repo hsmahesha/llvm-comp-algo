@@ -28,7 +28,7 @@ IR.
 
 | Algorithm | Pass | Concepts | Source |
 |---|---|---|---|
-| **Analyses** | | | |
+| **▸ Analyses** | | | |
 | DFS orderings | `print<dfs-order>` | preorder, postorder, reverse postorder (RPO), reachability | [DFSOrder.h](include/CompAlgo/Analysis/DFSOrder.h) |
 | Edge classification | `print<edge-classification>` | DFS tree; tree, back, forward and cross edges; back edges and loops | [EdgeClassification.h](include/CompAlgo/Analysis/EdgeClassification.h) |
 | Strongly connected components (Tarjan) | `print<scc>` | reachability, SCCs, condensation DAG, lowlink, reverse topological order | [SCC.h](include/CompAlgo/Analysis/SCC.h) |
@@ -37,7 +37,7 @@ IR.
 | Dominators, part 3: the dominator tree | `print<dom-tree>` | children and levels from idoms, O(1) dominance by DFS intervals, nearest common dominator | [DomTree.h](include/CompAlgo/Analysis/DomTree.h) |
 | Dominance frontiers, part 1: Cytron et al. | `print<df-cytron>` | dominance frontier, why phis go there, DF_local and DF_up, bottom-up dominator tree walk | [DominanceFrontierCytron.h](include/CompAlgo/Analysis/DominanceFrontierCytron.h) |
 | Dominance frontiers, part 2: Cooper-Harvey-Kennedy | `print<df-chk>` | join points, walking up from each predecessor to the idom | [DominanceFrontierCHK.h](include/CompAlgo/Analysis/DominanceFrontierCHK.h) |
-| **Transforms** | | | |
+| **▸ Transforms** | | | |
 | SSA construction (our mem2reg) | `ssa-construction`<br>`ssa-construction-minimal` | SSA and phis, promotable allocas, iterated dominance frontier (DF+), minimal vs pruned SSA, liveness, renaming along the dominator tree | [SSAConstruction.h](include/CompAlgo/Transforms/SSAConstruction.h) |
 
 Planned: classic optimizations on SSA, such as GVN.
