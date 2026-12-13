@@ -1,0 +1,74 @@
+//===- Plugin.cpp - CompAlgo pass plugin entry point ----------------------===//
+//
+// Part of the llvm-comp-algo project, under the Apache License v2.0 with LLVM
+// Exceptions. See LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// Entry point of the CompAlgo pass plugin.
+//
+// All passes of this project are built into one shared library, CompAlgo.so,
+// which an unmodified upstream `opt` loads at runtime:
+//
+//   opt -load-pass-plugin=CompAlgo.so -passes='print<dfs-order>' test.ll
+//
+// When opt loads the library it calls llvmGetPassPluginInfo() (bottom of this
+// file), which hands opt the registerCallbacks() function. opt then calls it
+// with its PassBuilder, and we register two kinds of callbacks:
+//
+//   * analysis registration - tells the analysis manager how to create each
+//     of our analyses, so passes can ask for them with FAM.getResult<...>().
+//   * pipeline parsing - when opt parses `-passes=...` and meets a name it
+//     does not know, it asks us; we add the matching pass and return true.
+//
+// The list of passes itself lives in Passes.def, not here. Each time
+// Passes.def is included below, FUNCTION_ANALYSIS / FUNCTION_PASS are first
+// defined to produce the code needed at that spot, so every pass entry in
+// Passes.def expands into that code. (This is the "X macro" pattern; upstream
+// LLVM registers its own passes the same way, in PassRegistry.def.) Adding a
+// pass therefore means adding one line to Passes.def and nothing here.
+//
+//===----------------------------------------------------------------------===//
+
+#include "CompAlgo/Foundations/Analysis/DFSOrder.h"
+#include "CompAlgo/Foundations/Analysis/DomTree.h"
+#include "CompAlgo/Foundations/Analysis/DominanceFrontierCHK.h"
+#include "CompAlgo/Foundations/Analysis/DominanceFrontierCytron.h"
+#include "CompAlgo/Foundations/Analysis/DominatorsCHK.h"
+#include "CompAlgo/Foundations/Analysis/DominatorsIterative.h"
+#include "CompAlgo/Foundations/Analysis/EdgeClassification.h"
+#include "CompAlgo/Foundations/Analysis/SCC.h"
+#include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
+
+#include "llvm/Passes/PassBuilder.h"
+#include "llvm/Plugins/PassPlugin.h"
+#include "llvm/Support/raw_ostream.h"
+
+using namespace llvm;
+using namespace compalgo;
+
+static void registerCallbacks(PassBuilder &PB) {
+  PB.registerAnalysisRegistrationCallback([](FunctionAnalysisManager &FAM) {
+#define FUNCTION_ANALYSIS(NAME, CREATE_PASS)                                   \
+  FAM.registerPass([] { return CREATE_PASS; });
+#include "Passes.def"
+  });
+
+  PB.registerPipelineParsingCallback(
+      [](StringRef Name, FunctionPassManager &FPM,
+         ArrayRef<PassBuilder::PipelineElement>) {
+#define FUNCTION_PASS(NAME, CREATE_PASS)                                       \
+  if (Name == NAME) {                                                          \
+    FPM.addPass(CREATE_PASS);                                                  \
+    return true;                                                               \
+  }
+#include "Passes.def"
+        return false;
+      });
+}
+
+extern "C" LLVM_ATTRIBUTE_WEAK PassPluginLibraryInfo llvmGetPassPluginInfo() {
+  return {LLVM_PLUGIN_API_VERSION, "CompAlgo", LLVM_VERSION_STRING,
+          registerCallbacks};
+}

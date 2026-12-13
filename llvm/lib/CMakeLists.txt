@@ -1,0 +1,26 @@
+# All algorithms are built into a single pass plugin that upstream `opt`
+# loads at runtime:
+#   opt -load-pass-plugin=<build>/lib/CompAlgo.so -passes='print<dfs-order>' ...
+#
+# Algorithms are grouped into layers, from foundations upward; each layer
+# builds only on the layers before it. To add an algorithm: add its .cpp here
+# under its layer and register its passes in Passes.def.
+add_llvm_library(CompAlgo MODULE
+  Plugin.cpp
+
+  # Layer 0, Foundations.
+  # Analyses: compute facts about the IR, never change it.
+  Foundations/Analysis/DFSOrder.cpp
+  Foundations/Analysis/DominanceFrontierCHK.cpp
+  Foundations/Analysis/DominanceFrontierCytron.cpp
+  Foundations/Analysis/DomTree.cpp
+  Foundations/Analysis/DominatorsCHK.cpp
+  Foundations/Analysis/DominatorsIterative.cpp
+  Foundations/Analysis/EdgeClassification.cpp
+  Foundations/Analysis/SCC.cpp
+
+  # Transforms: change the IR.
+  Foundations/Transforms/SSAConstruction.cpp
+
+  PLUGIN_TOOL opt
+)

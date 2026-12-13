@@ -30,24 +30,47 @@ is the one used here, and any non-obvious line has a comment saying why.
 
 ## Algorithms
 
-Analyses compute facts about the IR and print them; transforms change the
-IR.
+The algorithms are organized in **layers**, like a compiler textbook read in
+order: each layer is built only from the layers before it. Reading the
+layers in order shows what depends on what, and why: for example, the
+dominator tree (layer 0) leads to SSA (layer 0), which makes dead code
+elimination simple (layer 1).
 
-| Algorithm | Pass | Concepts | Source |
-|---|---|---|---|
-| **▸ Analyses** | | | |
-| DFS orderings | `print<dfs-order>` | preorder, postorder, reverse postorder (RPO), reachability | [DFSOrder.h](include/CompAlgo/Analysis/DFSOrder.h) |
-| Edge classification | `print<edge-classification>` | DFS tree; tree, back, forward and cross edges; back edges and loops | [EdgeClassification.h](include/CompAlgo/Analysis/EdgeClassification.h) |
-| Strongly connected components (Tarjan) | `print<scc>` | reachability, SCCs, condensation DAG, lowlink, reverse topological order | [SCC.h](include/CompAlgo/Analysis/SCC.h) |
-| Dominators, part 1: iterative dataflow | `print<dom-iterative>` | dominance, idom, dominator tree, dataflow equations, fixed-point iteration | [DominatorsIterative.h](include/CompAlgo/Analysis/DominatorsIterative.h) |
-| Dominators, part 2: Cooper-Harvey-Kennedy | `print<dom-chk>` | idom as a tree, intersection by walking up the tree, RPO numbering | [DominatorsCHK.h](include/CompAlgo/Analysis/DominatorsCHK.h) |
-| Dominators, part 3: the dominator tree | `print<dom-tree>` | children and levels from idoms, O(1) dominance by DFS intervals, nearest common dominator | [DomTree.h](include/CompAlgo/Analysis/DomTree.h) |
-| Dominance frontiers, part 1: Cytron et al. | `print<df-cytron>` | dominance frontier, why phis go there, DF_local and DF_up, bottom-up dominator tree walk | [DominanceFrontierCytron.h](include/CompAlgo/Analysis/DominanceFrontierCytron.h) |
-| Dominance frontiers, part 2: Cooper-Harvey-Kennedy | `print<df-chk>` | join points, walking up from each predecessor to the idom | [DominanceFrontierCHK.h](include/CompAlgo/Analysis/DominanceFrontierCHK.h) |
-| **▸ Transforms** | | | |
-| SSA construction (our mem2reg) | `ssa-construction`<br>`ssa-construction-minimal` | SSA and phis, promotable allocas, iterated dominance frontier (DF+), minimal vs pruned SSA, liveness, renaming along the dominator tree | [SSAConstruction.h](include/CompAlgo/Transforms/SSAConstruction.h) |
+Within a layer, **analyses** compute facts about the IR and print them;
+**transforms** change the IR. Everything so far is written on LLVM IR and
+lives in [`llvm/`](llvm); an `mlir/` track may follow.
 
-Planned: classic optimizations on SSA, such as GVN.
+### Layer 0: Foundations
+
+Graph traversals, dominance and SSA: the groundwork that almost every
+later analysis and optimization uses.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| DFS orderings | analysis | `print<dfs-order>` | preorder, postorder, reverse postorder (RPO), reachability | [DFSOrder.h](llvm/include/CompAlgo/Foundations/Analysis/DFSOrder.h) |
+| Edge classification | analysis | `print<edge-classification>` | DFS tree; tree, back, forward and cross edges; back edges and loops | [EdgeClassification.h](llvm/include/CompAlgo/Foundations/Analysis/EdgeClassification.h) |
+| Strongly connected components (Tarjan) | analysis | `print<scc>` | reachability, SCCs, condensation DAG, lowlink, reverse topological order | [SCC.h](llvm/include/CompAlgo/Foundations/Analysis/SCC.h) |
+| Dominators, part 1: iterative dataflow | analysis | `print<dom-iterative>` | dominance, idom, dominator tree, dataflow equations, fixed-point iteration | [DominatorsIterative.h](llvm/include/CompAlgo/Foundations/Analysis/DominatorsIterative.h) |
+| Dominators, part 2: Cooper-Harvey-Kennedy | analysis | `print<dom-chk>` | idom as a tree, intersection by walking up the tree, RPO numbering | [DominatorsCHK.h](llvm/include/CompAlgo/Foundations/Analysis/DominatorsCHK.h) |
+| Dominators, part 3: the dominator tree | analysis | `print<dom-tree>` | children and levels from idoms, O(1) dominance by DFS intervals, nearest common dominator | [DomTree.h](llvm/include/CompAlgo/Foundations/Analysis/DomTree.h) |
+| Dominance frontiers, part 1: Cytron et al. | analysis | `print<df-cytron>` | dominance frontier, why phis go there, DF_local and DF_up, bottom-up dominator tree walk | [DominanceFrontierCytron.h](llvm/include/CompAlgo/Foundations/Analysis/DominanceFrontierCytron.h) |
+| Dominance frontiers, part 2: Cooper-Harvey-Kennedy | analysis | `print<df-chk>` | join points, walking up from each predecessor to the idom | [DominanceFrontierCHK.h](llvm/include/CompAlgo/Foundations/Analysis/DominanceFrontierCHK.h) |
+| SSA construction (our mem2reg) | transform | `ssa-construction`<br>`ssa-construction-minimal` | SSA and phis, promotable allocas, iterated dominance frontier (DF+), minimal vs pruned SSA, liveness, renaming along the dominator tree | [SSAConstruction.h](llvm/include/CompAlgo/Foundations/Transforms/SSAConstruction.h) |
+
+### Coming next
+
+Each layer gets its own table here once its first algorithm lands.
+
+- **Layer 0, still to add:** SSA def-use chains (why SSA makes them free).
+- **Layer 1, structure and simple SSA cleanup:** natural loops, post-dominators;
+  simple SSA dead code elimination.
+- **Layer 2, dataflow and control dependence:** a dataflow framework
+  (liveness, reaching definitions and def-use without SSA, available
+  expressions), control dependence; aggressive DCE, sparse conditional
+  constant propagation (SCCP).
+- **Layer 3, redundancy and loops:** local value numbering, dominator-based
+  GVN, loop-invariant code motion (LICM).
+- **Layer 4, later:** induction variables, strength reduction, inlining.
 
 Transforms are run like any opt pass and their output is IR:
 
@@ -57,10 +80,11 @@ opt -load-pass-plugin=build/lib/CompAlgo.so -passes=ssa-construction -S my.ll
 
 ## How to study an algorithm
 
-1. **Read** the algorithm's header in `include/CompAlgo/Analysis/` or
-   `include/CompAlgo/Transforms/`. Its top comment teaches the algorithm;
-   the code implements exactly that.
-2. **Trace** its test in `test/Analysis/` or `test/Transforms/` by hand.
+1. **Read** the algorithm's header, linked from the tables above (e.g.
+   `llvm/include/CompAlgo/Foundations/Analysis/`). Its top comment teaches
+   the algorithm; the code implements exactly that.
+2. **Trace** its test, in the matching folder under `llvm/test/` (e.g.
+   `llvm/test/Foundations/Analysis/`), by hand.
    Each test is a small function with the expected answer in its `CHECK`
    lines.
 3. **Run** the pass on your own IR and compare with what you expected:
@@ -91,7 +115,7 @@ next to it:
 
 ```sh
 git clone https://github.com/hsmahesha/llvm-comp-algo.git
-cmake -G Ninja -S llvm-comp-algo -B build \
+cmake -G Ninja -S llvm-comp-algo/llvm -B build \
   -DLLVM_DIR=<llvm-build>/lib/cmake/llvm \
   -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
 ninja -C build                    # builds build/lib/CompAlgo.so
@@ -102,7 +126,7 @@ To run a single test or directory, call `llvm-lit` from the LLVM build on a
 source path (it does not rebuild, so run `ninja` first after C++ changes):
 
 ```sh
-cd llvm-comp-algo/test/Analysis
+cd llvm-comp-algo/llvm/test/Foundations/Analysis
 <llvm-build>/bin/llvm-lit -sv dfs-order.ll
 ```
 
@@ -124,15 +148,19 @@ custom driver tools. As in upstream LLVM, algorithms come in two kinds:
   elimination). It is a pass run by name, e.g. `-passes=compalgo-gvn`.
   Tests run it with `opt -S` and check the resulting IR.
 
+Each layer is a folder (`Foundations`, ...) with `Analysis/` and
+`Transforms/` inside it, repeated under `include/`, `lib/` and `test/`:
+
 ```
-include/CompAlgo/Analysis/     analyses: algorithm + pass declarations, with the explanation
-include/CompAlgo/Transforms/   transforms: pass declarations, with the explanation
-lib/Analysis/                  analysis pass implementations
-lib/Transforms/                transform pass implementations
-lib/Passes.def                 list of every pass exposed to opt
-lib/Plugin.cpp                 plugin entry point; registers what Passes.def lists
-test/Analysis/                 lit/FileCheck tests, run through opt
-test/Transforms/
+llvm/                                    everything built on LLVM IR (one CMake project)
+  include/CompAlgo/<Layer>/Analysis/     analyses: algorithm + pass declarations, with the explanation
+  include/CompAlgo/<Layer>/Transforms/   transforms: pass declarations, with the explanation
+  lib/<Layer>/Analysis/                  analysis pass implementations
+  lib/<Layer>/Transforms/                transform pass implementations
+  lib/Passes.def                         list of every pass exposed to opt
+  lib/Plugin.cpp                         plugin entry point; registers what Passes.def lists
+  test/<Layer>/Analysis/                 lit/FileCheck tests, run through opt
+  test/<Layer>/Transforms/
 ```
 
 
@@ -147,18 +175,20 @@ test/Transforms/
 
 ## Adding an algorithm
 
-1. Decide whether it is an analysis or a transform, then put the header in
-   `include/CompAlgo/Analysis/` or `include/CompAlgo/Transforms/` and the
-   source in the matching `lib/` folder. Both get the standard LLVM file
+1. Decide its layer (the first one whose earlier layers provide all it
+   needs) and whether it is an analysis or a transform. Put the header in
+   `llvm/include/CompAlgo/<Layer>/Analysis/` or `.../Transforms/` and the
+   source in the matching `llvm/lib/<Layer>/` folder. Both get the standard LLVM file
    header and license lines (copy an existing file).
 2. The header's top comment teaches the algorithm: what it computes, why
    compilers need it, a worked example, how the code works, references.
-3. Add the source to `lib/CMakeLists.txt` and register it in
-   `lib/Passes.def`: an analysis as `FUNCTION_ANALYSIS` plus its
+3. Add the source to `llvm/lib/CMakeLists.txt` and register it in
+   `llvm/lib/Passes.def`: an analysis as `FUNCTION_ANALYSIS` plus its
    `print<...>` printer as `FUNCTION_PASS`; a transform as `FUNCTION_PASS`.
-4. Add tests under the matching `test/` folder covering the interesting
+4. Add tests under the matching `llvm/test/<Layer>/` folder covering the interesting
    shapes (loops, unreachable code, irreducible control flow, ...).
-5. Follow the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html);
+5. Add a row to the layer's table in this README.
+6. Follow the [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html);
    run `clang-format` on changed C++ files.
 
 ## License
