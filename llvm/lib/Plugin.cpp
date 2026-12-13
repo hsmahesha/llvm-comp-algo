@@ -32,6 +32,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "CompAlgo/Foundations/Analysis/DFSOrder.h"
+#include "CompAlgo/Foundations/Analysis/DefUse.h"
 #include "CompAlgo/Foundations/Analysis/DomTree.h"
 #include "CompAlgo/Foundations/Analysis/DominanceFrontierCHK.h"
 #include "CompAlgo/Foundations/Analysis/DominanceFrontierCytron.h"

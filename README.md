@@ -56,12 +56,12 @@ later analysis and optimization uses.
 | Dominance frontiers, part 1: Cytron et al. | analysis | `print<df-cytron>` | dominance frontier, why phis go there, DF_local and DF_up, bottom-up dominator tree walk | [DominanceFrontierCytron.h](llvm/include/CompAlgo/Foundations/Analysis/DominanceFrontierCytron.h) |
 | Dominance frontiers, part 2: Cooper-Harvey-Kennedy | analysis | `print<df-chk>` | join points, walking up from each predecessor to the idom | [DominanceFrontierCHK.h](llvm/include/CompAlgo/Foundations/Analysis/DominanceFrontierCHK.h) |
 | SSA construction (our mem2reg) | transform | `ssa-construction`<br>`ssa-construction-minimal` | SSA and phis, promotable allocas, iterated dominance frontier (DF+), minimal vs pruned SSA, liveness, renaming along the dominator tree | [SSAConstruction.h](llvm/include/CompAlgo/Foundations/Transforms/SSAConstruction.h) |
+| SSA def-use chains | analysis | `print<def-use>` | use-def vs def-use, why SSA makes them linear, Value/User/Use, use lists, RAUW, phi uses on incoming edges | [DefUse.h](llvm/include/CompAlgo/Foundations/Analysis/DefUse.h) |
 
 ### Coming next
 
 Each layer gets its own table here once its first algorithm lands.
 
-- **Layer 0, still to add:** SSA def-use chains (why SSA makes them free).
 - **Layer 1, structure and simple SSA cleanup:** natural loops, post-dominators;
   simple SSA dead code elimination.
 - **Layer 2, dataflow and control dependence:** a dataflow framework

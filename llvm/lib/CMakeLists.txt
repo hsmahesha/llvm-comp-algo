@@ -10,6 +10,7 @@ add_llvm_library(CompAlgo MODULE
 
   # Layer 0, Foundations.
   # Analyses: compute facts about the IR, never change it.
+  Foundations/Analysis/DefUse.cpp
   Foundations/Analysis/DFSOrder.cpp
   Foundations/Analysis/DominanceFrontierCHK.cpp
   Foundations/Analysis/DominanceFrontierCytron.cpp
