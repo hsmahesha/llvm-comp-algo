@@ -36,9 +36,29 @@ layers in order shows what depends on what, and why: for example, the
 dominator tree (layer 0) leads to SSA (layer 0), which makes dead code
 elimination simple (layer 1).
 
+The layer also tells you how hard a problem is compared with the others.
+Simple dead code elimination (layer 1) only needs def-use chains: delete
+what nobody uses. Sparse conditional constant propagation (layer 2) needs a
+lattice of values, two worklists and reasoning about which branches can be
+taken, so it comes later.
+
 Within a layer, **analyses** compute facts about the IR and print them;
 **transforms** change the IR. Everything so far is written on LLVM IR and
 lives in [`llvm/`](llvm); an `mlir/` track may follow.
+
+### Roadmap
+
+| Layer | Theme | Analyses | Transforms | Builds on | Status |
+|---|---|---|---|---|---|
+| 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
+| 1 | Structure and simple SSA cleanup | natural loops, post-dominators | simple SSA dead code elimination | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE) | planned |
+| 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | planned |
+| 3 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders) | planned |
+| 4 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
+
+Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
+MLIR track. Each layer below gets its own table once its first algorithm
+lands.
 
 ### Layer 0: Foundations
 
@@ -59,20 +79,6 @@ later analysis and optimization uses.
 | SSA def-use chains | analysis | `print<def-use>` | use-def vs def-use, why SSA makes them linear, Value/User/Use, use lists, RAUW, phi uses on incoming edges | [DefUse.h](llvm/include/CompAlgo/Foundations/Analysis/DefUse.h) |
 | SSA dominance check | analysis | `print<ssa-dominance>` | strict SSA, every def dominates its uses, phi uses at the end of incoming blocks, same-block order, unreachable code, what the IR verifier checks | [SSADominance.h](llvm/include/CompAlgo/Foundations/Analysis/SSADominance.h) |
 | Critical edge splitting | transform | `split-critical-edges` | critical edges, placing code on an edge, the lost-copy problem, updating phis, multi-edges, effect on dominators | [CriticalEdgeSplitting.h](llvm/include/CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h) |
-
-### Coming next
-
-Each layer gets its own table here once its first algorithm lands.
-
-- **Layer 1, structure and simple SSA cleanup:** natural loops, post-dominators;
-  simple SSA dead code elimination.
-- **Layer 2, dataflow and control dependence:** a dataflow framework
-  (liveness, reaching definitions and def-use without SSA, available
-  expressions), control dependence; aggressive DCE, sparse conditional
-  constant propagation (SCCP).
-- **Layer 3, redundancy and loops:** local value numbering, dominator-based
-  GVN, loop-invariant code motion (LICM).
-- **Layer 4, later:** induction variables, strength reduction, inlining.
 
 Transforms are run like any opt pass and their output is IR:
 
