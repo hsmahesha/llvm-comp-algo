@@ -32,6 +32,7 @@ FUNCTION_ANALYSIS("dom-tree", DomTreeAnalysis())
 FUNCTION_ANALYSIS("df-cytron", CytronDominanceFrontierAnalysis())
 FUNCTION_ANALYSIS("df-chk", CHKDominanceFrontierAnalysis())
 FUNCTION_ANALYSIS("def-use", DefUseAnalysis())
+FUNCTION_ANALYSIS("ssa-dominance", SSADominanceAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -48,6 +49,7 @@ FUNCTION_PASS("print<dom-tree>", DomTreePrinterPass(errs()))
 FUNCTION_PASS("print<df-cytron>", CytronDominanceFrontierPrinterPass(errs()))
 FUNCTION_PASS("print<df-chk>", CHKDominanceFrontierPrinterPass(errs()))
 FUNCTION_PASS("print<def-use>", DefUsePrinterPass(errs()))
+FUNCTION_PASS("print<ssa-dominance>", SSADominancePrinterPass(errs()))
 // Transforms.
 FUNCTION_PASS("ssa-construction", SSAConstructionPass(/*Pruned=*/true))
 FUNCTION_PASS("ssa-construction-minimal",

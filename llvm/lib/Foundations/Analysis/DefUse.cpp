@@ -107,9 +107,7 @@ DefUseAnalysis::Result DefUseAnalysis::run(Function &F,
   return Chains;
 }
 
-/// Prints a def: an argument as `i32 %n (argument)`, an instruction as its
-/// IR text.
-static void printDef(raw_ostream &OS, const Value *Def) {
+void printDef(raw_ostream &OS, const Value *Def) {
   if (isa<Argument>(Def)) {
     Def->printAsOperand(OS, /*PrintType=*/true);
     OS << " (argument)";
@@ -121,10 +119,7 @@ static void printDef(raw_ostream &OS, const Value *Def) {
   OS << StringRef(Text).ltrim();
 }
 
-/// Prints a use: the instruction that reads the value, then which operand
-/// slot. For a phi, the slot is named by its incoming block, since that is
-/// where the use happens (section 3).
-static void printUse(raw_ostream &OS, const Use *U) {
+void printUse(raw_ostream &OS, const Use *U) {
   const auto *User = cast<Instruction>(U->getUser());
   printDef(OS, User);
   if (const auto *Phi = dyn_cast<PHINode>(User)) {

@@ -57,6 +57,7 @@ later analysis and optimization uses.
 | Dominance frontiers, part 2: Cooper-Harvey-Kennedy | analysis | `print<df-chk>` | join points, walking up from each predecessor to the idom | [DominanceFrontierCHK.h](llvm/include/CompAlgo/Foundations/Analysis/DominanceFrontierCHK.h) |
 | SSA construction (our mem2reg) | transform | `ssa-construction`<br>`ssa-construction-minimal` | SSA and phis, promotable allocas, iterated dominance frontier (DF+), minimal vs pruned SSA, liveness, renaming along the dominator tree | [SSAConstruction.h](llvm/include/CompAlgo/Foundations/Transforms/SSAConstruction.h) |
 | SSA def-use chains | analysis | `print<def-use>` | use-def vs def-use, why SSA makes them linear, Value/User/Use, use lists, RAUW, phi uses on incoming edges | [DefUse.h](llvm/include/CompAlgo/Foundations/Analysis/DefUse.h) |
+| SSA dominance check | analysis | `print<ssa-dominance>` | strict SSA, every def dominates its uses, phi uses at the end of incoming blocks, same-block order, unreachable code, what the IR verifier checks | [SSADominance.h](llvm/include/CompAlgo/Foundations/Analysis/SSADominance.h) |
 | Critical edge splitting | transform | `split-critical-edges` | critical edges, placing code on an edge, the lost-copy problem, updating phis, multi-edges, effect on dominators | [CriticalEdgeSplitting.h](llvm/include/CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h) |
 
 ### Coming next

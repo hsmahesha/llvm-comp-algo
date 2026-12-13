@@ -256,6 +256,15 @@ private:
       Chains;
 };
 
+/// Prints a def: an argument as `i32 %n (argument)`, an instruction as its
+/// IR text.
+void printDef(llvm::raw_ostream &OS, const llvm::Value *Def);
+
+/// Prints a use: the instruction that reads the value, then which operand
+/// slot. For a phi, the slot is named by its incoming block, since that is
+/// where the use happens (section 3).
+void printUse(llvm::raw_ostream &OS, const llvm::Use *U);
+
 /// Computes the def-use chains of a function. In builds with assertions
 /// enabled, checks them against LLVM's own use lists.
 class DefUseAnalysis : public llvm::AnalysisInfoMixin<DefUseAnalysis> {

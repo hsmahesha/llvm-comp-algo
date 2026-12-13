@@ -19,6 +19,7 @@ add_llvm_library(CompAlgo MODULE
   Foundations/Analysis/DominatorsIterative.cpp
   Foundations/Analysis/EdgeClassification.cpp
   Foundations/Analysis/SCC.cpp
+  Foundations/Analysis/SSADominance.cpp
 
   # Transforms: change the IR.
   Foundations/Transforms/CriticalEdgeSplitting.cpp
