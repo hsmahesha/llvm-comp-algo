@@ -3,10 +3,17 @@
 **Prepare for compiler engineering interviews by learning and practicing the
 core compiler algorithms, implemented on top of LLVM.**
 
-What LeetCode is for data structures and algorithms, this repository aims to
-be for compiler algorithms: depth-first orderings, dominators, SSA
-construction, dataflow analyses, and more. It sticks to the fundamentals
-that interviews ask about, rather than advanced variants. Each algorithm is
+This repository is meant for preparing for compiler engineer interviews. It
+covers the fundamentals that interviews ask about, rather than advanced
+variants: depth-first orderings, dominators, SSA construction, dataflow
+analyses, and more.
+
+All the groundwork is already in place: the build, the pass plugin, the
+LLVM plumbing, and the tests. You only need to study an algorithm and
+understand it, then delete the code inside its implementation function and
+write it again yourself. The tests tell you whether your version is right.
+
+Each algorithm is
 
 - **explained** in plain words in its source file: the idea, why compilers
   need it, a worked example traced by hand, and how the code works;
