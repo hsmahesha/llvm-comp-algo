@@ -40,6 +40,7 @@
 #include "CompAlgo/Foundations/Analysis/DominatorsIterative.h"
 #include "CompAlgo/Foundations/Analysis/EdgeClassification.h"
 #include "CompAlgo/Foundations/Analysis/SCC.h"
+#include "CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h"
 #include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
 
 #include "llvm/Passes/PassBuilder.h"

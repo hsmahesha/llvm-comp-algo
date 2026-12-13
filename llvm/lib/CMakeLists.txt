@@ -21,6 +21,7 @@ add_llvm_library(CompAlgo MODULE
   Foundations/Analysis/SCC.cpp
 
   # Transforms: change the IR.
+  Foundations/Transforms/CriticalEdgeSplitting.cpp
   Foundations/Transforms/SSAConstruction.cpp
 
   PLUGIN_TOOL opt
