@@ -56,7 +56,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | done |
 | 4 | Redundancy | | local value numbering, dominator-based value numbering (GVN), partial redundancy elimination (lazy code motion); optionally optimistic GVN by partitioning | dominator tree (scoped value numbering), available and very busy expressions and critical edge splitting (PRE), SCCP's optimism (partitioning GVN) | done |
 | 5 | Loops | induction variables as a mini-SCEV (affine recurrences, simple trip counts) | loop-invariant code motion (LICM), strength reduction with linear function test replacement | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | done |
-| 6 | Interprocedural | | inlining (later: call graph analysis, function attribute inference) | SCCs (call graph recursion groups, bottom-up order), SCCP (what inlining enables) | done |
+| 6 | Interprocedural | points-to analysis (Andersen inclusion, Steensgaard unification), alias queries | inlining (later: call graph analysis, function attribute inference) | SCCs (call graph recursion groups, bottom-up order), SCCP (what inlining enables) | done |
 | 7 | Dependence | dependence analysis from first principles (flow, anti and output dependences, loop-carried vs loop-independent, distance and direction vectors, ZIV, strong SIV and GCD tests) | loop interchange (tiling explained as strip-mining plus interchange), loop distribution and fusion, loop unrolling | induction variables (affine subscripts, trip counts), SCCs (distribution), natural loops and preheaders | done |
 | 8 | Vectorization | | loop vectorization (fixed vector factor 4, reductions, scalar epilogue), SLP vectorization (straight-line code, adjacent stores as seeds) | dependence analysis (legality), loop unrolling (the intuition) | done |
 | 9 | Unimodular | iteration spaces as integer polyhedra (affine constraints, Fourier-Motzkin bounds, dependence vectors) | unimodular transformations from a matrix (interchange, reversal, skewing), wavefront | dependence analysis (distance vectors), induction variables (affine bounds), loop interchange (the special case) | done |
@@ -151,10 +151,11 @@ describing induction variables, and making them cheaper.
 
 ### Layer 6: Interprocedural
 
-Looking across calls: replacing a call with the body it calls.
+Looking across calls: what pointers may point to in the whole program, and replacing a call with the body it calls.
 
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
+| Points-to analysis | analysis | `print<points-to>` | alias analysis and why it needs the whole program, abstract objects (allocation sites), field-, flow- and context-insensitivity, AddrOf/Copy/Load/Store constraints, the outside world as one object (escape), Andersen's inclusion solving (cubic) vs Steensgaard's unification with union-find (almost linear) on the same constraints, module analyses read from function passes (`require<points-to>`, as GlobalsAA); used by layer 7 to tell arguments apart | [PointsTo.h](llvm/include/CompAlgo/Interprocedural/Analysis/PointsTo.h) |
 | Inlining | transform | `simple-inline` | why inlining is an enabler (constant arguments, then layers 2 to 5), the mechanics step by step (split, clone, remap, returns to a phi, allocas to the entry block), size threshold as a pass parameter, single-use internal functions, alwaysinline and noinline, call graph SCCs as recursion groups, bottom-up order (the CGSCC idea), what LLVM's InlineFunction adds | [Inliner.h](llvm/include/CompAlgo/Interprocedural/Transforms/Inliner.h) |
 
 ### Layer 7: Dependence

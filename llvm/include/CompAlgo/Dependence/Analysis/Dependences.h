@@ -148,9 +148,13 @@
 // with the same array type. Otherwise:
 //   * two different *identified objects* (allocas, globals, noalias
 //     arguments) never overlap: independent;
+//   * two pointers whose points-to sets do not intersect never overlap
+//     either (PointsTo.h, layer 6), when that module analysis was computed
+//     first: `-passes='require<points-to>,function(print<dependence>)'`.
+//     This is how two arguments of an internal function are told apart;
 //   * anything else may overlap: the dependence is *confused* (LLVM's word):
 //     all entries '*'.
-// Real compilers ask alias analysis here; LLVM's DependenceAnalysis does.
+// LLVM's DependenceAnalysis asks its alias analyses the same question.
 //
 // 7. WHAT IS CHECKED
 // ------------------
@@ -204,6 +208,7 @@ class raw_ostream;
 namespace compalgo {
 
 class InductionVariables;
+class PointsTo;
 class NaturalLoops;
 struct NaturalLoop;
 
@@ -243,8 +248,9 @@ struct Independence {
 /// The dependences between the loads and stores of a function's loops.
 class Dependences {
 public:
+  /// \p PT, if given, tells different base pointers apart (section 6).
   Dependences(llvm::Function &F, const NaturalLoops &NL,
-              const InductionVariables &IV);
+              const InductionVariables &IV, const PointsTo *PT = nullptr);
 
   /// Section 9: the dependences as if \p Second were the same loop as
   /// \p First (the caller checks that they run the same iterations).

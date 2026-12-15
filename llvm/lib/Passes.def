@@ -15,6 +15,9 @@
 //   FUNCTION_PASS     - anything opt can run with -passes=NAME: printer
 //                       passes for analyses (`print<...>`) and transforms
 //                       that change the IR.
+//   MODULE_ANALYSIS   - an analysis of the whole module, computed with
+//                       `require<NAME>` before the function passes that read
+//                       it (they may only read a cached module result).
 //   MODULE_PASS       - a pass over the whole module (interprocedural).
 //
 //===----------------------------------------------------------------------===//
@@ -98,11 +101,18 @@ FUNCTION_PASS("vectorize-slp", SLPVectorizerPass())
 FUNCTION_PASS("wavefront", WavefrontPass())
 #undef FUNCTION_PASS
 
+#ifndef MODULE_ANALYSIS
+#define MODULE_ANALYSIS(NAME, CREATE_PASS)
+#endif
+MODULE_ANALYSIS("points-to", PointsToAnalysis())
+#undef MODULE_ANALYSIS
+
 #ifndef MODULE_PASS
 #define MODULE_PASS(NAME, CREATE_PASS)
 #endif
 // Layer 6, Interprocedural.
 MODULE_PASS("simple-inline", SimpleInlinerPass())
+MODULE_PASS("print<points-to>", PointsToPrinterPass(errs()))
 #undef MODULE_PASS
 
 // NOLINTEND

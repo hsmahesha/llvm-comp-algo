@@ -16,6 +16,7 @@
 
 #include "CompAlgo/Interprocedural/Transforms/Inliner.h"
 #include "CompAlgo/Foundations/Analysis/SCC.h"
+#include "CompAlgo/Interprocedural/Analysis/PointsTo.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/GraphTraits.h"
 #include "llvm/ADT/SmallPtrSet.h"
@@ -250,7 +251,13 @@ PreservedAnalyses SimpleInlinerPass::run(Module &M, ModuleAnalysisManager &) {
 #ifndef NDEBUG
   assert(!verifyModule(M, &errs()) && "inlining produced invalid IR");
 #endif
-  return Changed ? PreservedAnalyses::none() : PreservedAnalyses::all();
+  if (!Changed)
+    return PreservedAnalyses::all();
+  // New calls and values: the points-to sets must be recomputed (PointsTo.h,
+  // section 7).
+  PreservedAnalyses PA = PreservedAnalyses::none();
+  PA.abandon<PointsToAnalysis>();
+  return PA;
 }
 
 } // namespace compalgo

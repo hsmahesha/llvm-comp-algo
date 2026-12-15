@@ -61,6 +61,7 @@ add_llvm_library(CompAlgo MODULE
   Loops/Transforms/StrengthReduction.cpp
 
   # Layer 6, Interprocedural.
+  Interprocedural/Analysis/PointsTo.cpp
   Interprocedural/Transforms/Inliner.cpp
 
   # Layer 7, Dependence.

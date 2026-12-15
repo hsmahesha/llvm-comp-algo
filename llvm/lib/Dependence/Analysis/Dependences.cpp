@@ -17,6 +17,7 @@
 
 #include "CompAlgo/Dependence/Analysis/Dependences.h"
 #include "CompAlgo/Essentials/Analysis/NaturalLoops.h"
+#include "CompAlgo/Interprocedural/Analysis/PointsTo.h"
 #include "CompAlgo/Loops/Analysis/InductionVariables.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/MapVector.h"
@@ -106,8 +107,10 @@ public:
   DependenceBuilder(Dependences &Result, Function &F, const NaturalLoops &NL,
                     const InductionVariables &IV,
                     const NaturalLoop *First = nullptr,
-                    const NaturalLoop *Second = nullptr)
-      : Result(Result), F(F), NL(NL), IV(IV), First(First), Second(Second) {}
+                    const NaturalLoop *Second = nullptr,
+                    const PointsTo *PT = nullptr)
+      : Result(Result), F(F), NL(NL), IV(IV), PT(PT), First(First),
+        Second(Second) {}
   void run();
 
 private:
@@ -131,6 +134,7 @@ private:
   Function &F;
   const NaturalLoops &NL;
   const InductionVariables &IV;
+  const PointsTo *PT;
 
   /// Section 9: the loop whose iteration numbers are taken as another's.
   const NaturalLoop *First, *Second;
@@ -285,6 +289,10 @@ DependenceBuilder::testPair(const Access &X, const Access &Y,
   if (X.Base != Y.Base) {
     if (isIdentifiedObject(X.Base) && isIdentifiedObject(Y.Base)) {
       R.IndependentBy = "different objects";
+      return R;
+    }
+    if (PT && !PT->mayAlias(X.Base, Y.Base)) {
+      R.IndependentBy = "disjoint points-to sets";
       return R;
     }
     R.Confused = true;
@@ -486,8 +494,8 @@ void DependenceBuilder::run() {
 }
 
 Dependences::Dependences(Function &F, const NaturalLoops &NL,
-                         const InductionVariables &IV) {
-  DependenceBuilder(*this, F, NL, IV).run();
+                         const InductionVariables &IV, const PointsTo *PT) {
+  DependenceBuilder(*this, F, NL, IV, nullptr, nullptr, PT).run();
 }
 
 Dependences::Dependences(Function &F, const NaturalLoops &NL,
@@ -589,7 +597,15 @@ Dependences DependencesAnalysis::run(Function &F,
                                      FunctionAnalysisManager &FAM) {
   auto &NL = FAM.getResult<NaturalLoopsAnalysis>(F);
   auto &IV = FAM.getResult<InductionVariablesAnalysis>(F);
-  Dependences D(F, NL, IV);
+  // Section 6: a module analysis is only read if already computed; if it
+  // is ever invalidated, so is this result.
+  auto &MAMProxy = FAM.getResult<ModuleAnalysisManagerFunctionProxy>(F);
+  const PointsTo *PT =
+      MAMProxy.getCachedResult<PointsToAnalysis>(*F.getParent());
+  if (PT)
+    MAMProxy.registerOuterAnalysisInvalidation<PointsToAnalysis,
+                                               DependencesAnalysis>();
+  Dependences D(F, NL, IV, PT);
 #ifndef NDEBUG
   checkAgainstDA(F, FAM, D);
 #endif

@@ -55,6 +55,7 @@
 #include "CompAlgo/Foundations/Analysis/SSADominance.h"
 #include "CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h"
 #include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
+#include "CompAlgo/Interprocedural/Analysis/PointsTo.h"
 #include "CompAlgo/Interprocedural/Transforms/Inliner.h"
 #include "CompAlgo/Loops/Analysis/InductionVariables.h"
 #include "CompAlgo/Loops/Transforms/LICM.h"
@@ -83,6 +84,11 @@ static void registerCallbacks(PassBuilder &PB) {
   PB.registerAnalysisRegistrationCallback([](FunctionAnalysisManager &FAM) {
 #define FUNCTION_ANALYSIS(NAME, CREATE_PASS)                                   \
   FAM.registerPass([] { return CREATE_PASS; });
+#include "Passes.def"
+  });
+  PB.registerAnalysisRegistrationCallback([](ModuleAnalysisManager &MAM) {
+#define MODULE_ANALYSIS(NAME, CREATE_PASS)                                     \
+  MAM.registerPass([] { return CREATE_PASS; });
 #include "Passes.def"
   });
 
@@ -118,6 +124,15 @@ static void registerCallbacks(PassBuilder &PB) {
           MPM.addPass(SimpleInlinerPass(Threshold));
           return true;
         }
+    // `require<NAME>` computes a module analysis, e.g. for the
+    // function analyses that read it afterwards.
+#define MODULE_ANALYSIS(NAME, CREATE_PASS)                                     \
+  if (Name == "require<" NAME ">") {                                           \
+    MPM.addPass(                                                               \
+        RequireAnalysisPass<std::remove_reference_t<decltype(CREATE_PASS)>,    \
+                            Module>());                                        \
+    return true;                                                               \
+  }
 #define MODULE_PASS(NAME, CREATE_PASS)                                         \
   if (Name == NAME) {                                                          \
     MPM.addPass(CREATE_PASS);                                                  \
