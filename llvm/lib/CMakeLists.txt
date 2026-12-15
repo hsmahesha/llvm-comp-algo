@@ -36,8 +36,10 @@ add_llvm_library(CompAlgo MODULE
   # Layer 2, Dataflow.
   Dataflow/Analysis/AvailableExprs.cpp
   Dataflow/Analysis/DataflowFramework.cpp
+  Dataflow/Analysis/Expressions.cpp
   Dataflow/Analysis/Liveness.cpp
   Dataflow/Analysis/ReachingDefs.cpp
+  Dataflow/Analysis/VeryBusyExprs.cpp
 
   PLUGIN_TOOL opt
 )

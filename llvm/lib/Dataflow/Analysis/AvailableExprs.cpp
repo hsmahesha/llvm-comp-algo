@@ -32,78 +32,19 @@
 //===----------------------------------------------------------------------===//
 
 #include "CompAlgo/Dataflow/Analysis/AvailableExprs.h"
-#include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/IR/CFG.h"
 #include "llvm/IR/Function.h"
-#include "llvm/IR/InstrTypes.h"
-#include "llvm/IR/Instructions.h"
 #include "llvm/Support/raw_ostream.h"
-#include <map>
-#include <tuple>
-#include <vector>
 
 using namespace llvm;
 
 namespace compalgo {
 
-/// The variable (promotable alloca) \p I loads from, or null.
-static const AllocaInst *loadedVariable(const Instruction *I) {
-  auto *LI = dyn_cast<LoadInst>(I);
-  auto *AI = LI ? dyn_cast<AllocaInst>(LI->getPointerOperand()) : nullptr;
-  return AI && isPromotableAlloca(AI) ? AI : nullptr;
-}
-
-/// The variable \p I stores to, or null.
-static const AllocaInst *storedVariable(const Instruction *I) {
-  auto *SI = dyn_cast<StoreInst>(I);
-  auto *AI = SI ? dyn_cast<AllocaInst>(SI->getPointerOperand()) : nullptr;
-  return AI && isPromotableAlloca(AI) ? AI : nullptr;
-}
-
-/// Section 4: is \p I an expression?
-static bool isExpression(const Instruction *I) {
-  return isa<BinaryOperator>(I) || isa<CmpInst>(I) || isa<CastInst>(I) ||
-         loadedVariable(I);
-}
-
-/// Section 4: what makes two expressions the same. Opcode, predicate (0 if
-/// not a compare), result type, and the operands in order. A std::map key
-/// so that equal expressions find each other.
-using ExprKey = std::tuple<unsigned, unsigned, Type *, std::vector<Value *>>;
-
-static ExprKey keyOf(const Instruction *I) {
-  unsigned Pred = 0;
-  if (auto *Cmp = dyn_cast<CmpInst>(I))
-    Pred = Cmp->getPredicate();
-  return {I->getOpcode(), Pred, I->getType(),
-          std::vector<Value *>(I->op_begin(), I->op_end())};
-}
-
-AvailableExprs::AvailableExprs(Function &F) {
-  // Number the expressions in the order they first appear; every later
-  // instruction with the same key gets the same number.
-  std::map<ExprKey, unsigned> Numbers;
-  for (BasicBlock &BB : F)
-    for (Instruction &I : BB) {
-      if (!isExpression(&I))
-        continue;
-      auto [It, Inserted] = Numbers.insert({keyOf(&I), Exprs.size()});
-      if (Inserted)
-        Exprs.push_back(&I);
-      ExprOf[&I] = It->second;
-    }
-  const unsigned NumExprs = Exprs.size();
-
-  // The load expression of each variable (section 3: what a store kills).
-  // A promotable alloca is loaded with one type only, so there is at most
-  // one.
-  DenseMap<const AllocaInst *, unsigned> LoadExprOf;
-  for (unsigned E = 0; E != NumExprs; ++E)
-    if (const AllocaInst *Var = loadedVariable(Exprs[E]))
-      LoadExprOf[Var] = E;
-
-  // Section 5: the dataflow problem.
+AvailableExprs::AvailableExprs(Function &F) : Table(F) {
+  // Section 5: the dataflow problem. The expressions (section 4) are
+  // numbered by ExpressionTable.
+  const unsigned NumExprs = Table.expressions().size();
   DataflowProblem P;
   P.Direction = DataflowDirection::Forward;
   P.Meet = MeetOperator::Intersection; // Sets start full (the framework).
@@ -113,16 +54,13 @@ AvailableExprs::AvailableExprs(Function &F) {
   for (BasicBlock &BB : F) {
     BitVector Gen(NumExprs), Kill(NumExprs);
     for (Instruction &I : BB) {
-      if (isExpression(&I)) {
-        Gen.set(ExprOf[&I]);
-      } else if (const AllocaInst *Var = storedVariable(&I)) {
-        // The only kill on SSA: a store makes earlier loads of its
-        // variable stale, whether computed before B or earlier in B.
-        auto It = LoadExprOf.find(Var);
-        if (It != LoadExprOf.end()) {
-          Kill.set(It->second);
-          Gen.reset(It->second);
-        }
+      if (int E = Table.numberOf(&I); E >= 0) {
+        Gen.set(E);
+      } else if (int L = Table.killedByStore(&I); L >= 0) {
+        // The only kill on SSA (section 3): a store makes earlier loads of
+        // its variable stale, whether computed before B or earlier in B.
+        Kill.set(L);
+        Gen.reset(L);
       }
     }
     P.Gen[&BB] = std::move(Gen);
@@ -135,23 +73,15 @@ AvailableExprs::AvailableExprs(Function &F) {
   for (BasicBlock &BB : F) {
     BitVector Current = Result.In[&BB];
     for (Instruction &I : BB) {
-      if (isExpression(&I)) {
-        unsigned E = ExprOf[&I];
+      if (int E = Table.numberOf(&I); E >= 0) {
         if (Current.test(E))
           Redundant.push_back(&I);
         Current.set(E);
-      } else if (const AllocaInst *Var = storedVariable(&I)) {
-        auto It = LoadExprOf.find(Var);
-        if (It != LoadExprOf.end())
-          Current.reset(It->second);
+      } else if (int L = Table.killedByStore(&I); L >= 0) {
+        Current.reset(L);
       }
     }
   }
-}
-
-int AvailableExprs::expressionOf(const Instruction *I) const {
-  auto It = ExprOf.find(I);
-  return It == ExprOf.end() ? -1 : static_cast<int>(It->second);
 }
 
 AnalysisKey AvailableExprsAnalysis::Key;
@@ -167,13 +97,13 @@ AnalysisKey AvailableExprsAnalysis::Key;
 /// meets a store that kills it, or gets back to the start of the entry
 /// block. The expression is available iff no path fails.
 static void verify(const AvailableExprs &Ours, Function &F) {
+  const ExpressionTable &Table = Ours.table();
   // What instruction I does to expression E: +1 computes it, -1 kills it,
   // 0 neither.
   auto Effect = [&](Instruction &I, unsigned E) {
-    if (Ours.expressionOf(&I) == static_cast<int>(E))
+    if (Table.numberOf(&I) == static_cast<int>(E))
       return 1;
-    const AllocaInst *Var = storedVariable(&I);
-    if (Var && loadedVariable(Ours.expressions()[E]) == Var)
+    if (Table.killedByStore(&I) == static_cast<int>(E))
       return -1;
     return 0;
   };
@@ -189,7 +119,7 @@ static void verify(const AvailableExprs &Ours, Function &F) {
     }
     return Last;
   };
-  // Is E available just before End in BB (at BB's end if End is null)?
+  // Is E available just before End in BB?
   auto IsAvailable = [&](BasicBlock *BB, Instruction *End, unsigned E) {
     if (int Eff = LastEffect(BB, End, E))
       return Eff > 0;
@@ -215,12 +145,12 @@ static void verify(const AvailableExprs &Ours, Function &F) {
   for (BasicBlock &BB : F) {
     // The sets at the start of every block...
     Instruction *First = &BB.front();
-    for (unsigned E = 0, N = Ours.expressions().size(); E != N; ++E)
+    for (unsigned E = 0, N = Table.expressions().size(); E != N; ++E)
       assert(IsAvailable(&BB, First, E) == Ours.availableIn(&BB).test(E) &&
              "available-in differs from the walk over the paths");
     // ...and each instruction's redundancy.
     for (Instruction &I : BB) {
-      int E = Ours.expressionOf(&I);
+      int E = Table.numberOf(&I);
       if (E >= 0)
         assert(IsAvailable(&BB, &I, E) == Redundant.contains(&I) &&
                "redundancy differs from the walk over the paths");
@@ -246,20 +176,6 @@ static void printSet(raw_ostream &OS, const BitVector &Set) {
     OS << " e" << E;
 }
 
-/// Prints the expression computed by \p I: "add %a, %b", "icmp slt %i, %n",
-/// "zext %a to i64", "load %x".
-static void printExpression(raw_ostream &OS, const Instruction *I) {
-  OS << I->getOpcodeName();
-  if (auto *Cmp = dyn_cast<CmpInst>(I))
-    OS << ' ' << CmpInst::getPredicateName(Cmp->getPredicate());
-  for (unsigned K = 0, N = I->getNumOperands(); K != N; ++K) {
-    OS << (K ? ", " : " ");
-    I->getOperand(K)->printAsOperand(OS, /*PrintType=*/false);
-  }
-  if (isa<CastInst>(I))
-    OS << " to " << *I->getType();
-}
-
 PreservedAnalyses AvailableExprsPrinterPass::run(Function &F,
                                                  FunctionAnalysisManager &FAM) {
   // A declaration has no body, hence no CFG.
@@ -267,16 +183,17 @@ PreservedAnalyses AvailableExprsPrinterPass::run(Function &F,
     return PreservedAnalyses::all();
 
   auto &AE = FAM.getResult<AvailableExprsAnalysis>(F);
+  const ExpressionTable &Table = AE.table();
   OS << "Available expressions for function '" << F.getName() << "':\n";
-  if (AE.expressions().empty()) {
+  if (Table.expressions().empty()) {
     OS << "  no expressions\n";
     return PreservedAnalyses::all();
   }
 
   OS << "  expressions:\n";
-  for (unsigned E = 0, N = AE.expressions().size(); E != N; ++E) {
+  for (unsigned E = 0, N = Table.expressions().size(); E != N; ++E) {
     OS << "    e" << E << ": ";
-    printExpression(OS, AE.expressions()[E]);
+    Table.print(OS, E);
     OS << '\n';
   }
 
@@ -299,7 +216,7 @@ PreservedAnalyses AvailableExprsPrinterPass::run(Function &F,
     I->printAsOperand(OS, /*PrintType=*/false);
     OS << " in ";
     I->getParent()->printAsOperand(OS, /*PrintType=*/false);
-    OS << ": e" << AE.expressionOf(I) << '\n';
+    OS << ": e" << Table.numberOf(I) << '\n';
   }
 
   // Printing changes nothing in the IR.

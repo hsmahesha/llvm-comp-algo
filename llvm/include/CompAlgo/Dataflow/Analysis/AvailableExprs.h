@@ -91,6 +91,8 @@
 //
 // Two instructions are the same expression if they have the same opcode,
 // predicate, result type and operand values, in the same order.
+// ExpressionTable (Expressions.h) numbers them; very busy expressions
+// (VeryBusyExprs.h) shares it.
 //
 // (A udiv may trap on division by zero, but reusing an EARLIER udiv is
 // still safe: if it trapped, we never got here.)
@@ -169,6 +171,7 @@
 #define COMPALGO_DATAFLOW_ANALYSIS_AVAILABLEEXPRS_H
 
 #include "CompAlgo/Dataflow/Analysis/DataflowFramework.h"
+#include "CompAlgo/Dataflow/Analysis/Expressions.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SmallVector.h"
@@ -189,12 +192,8 @@ class AvailableExprs {
 public:
   explicit AvailableExprs(llvm::Function &F);
 
-  /// The expressions, e0, e1, ...: for each, the first instruction that
-  /// computes it, in function order.
-  llvm::ArrayRef<llvm::Instruction *> expressions() const { return Exprs; }
-
-  /// The expression number of \p I, or -1 if \p I is not an expression.
-  int expressionOf(const llvm::Instruction *I) const;
+  /// The expressions, e0, e1, ... (section 4).
+  const ExpressionTable &table() const { return Table; }
 
   /// The expressions available at the start or end of \p BB.
   const llvm::BitVector &availableIn(const llvm::BasicBlock *BB) const {
@@ -208,8 +207,7 @@ public:
   llvm::ArrayRef<llvm::Instruction *> redundant() const { return Redundant; }
 
 private:
-  llvm::SmallVector<llvm::Instruction *, 16> Exprs;
-  llvm::DenseMap<const llvm::Instruction *, unsigned> ExprOf;
+  ExpressionTable Table;
   DataflowResult Result;
   llvm::SmallVector<llvm::Instruction *, 8> Redundant;
 };

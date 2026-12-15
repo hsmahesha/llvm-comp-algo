@@ -52,7 +52,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 |---|---|---|---|---|---|
 | 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
 | 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination, simple SSA constant propagation | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE, constant propagation) | done |
-| 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | in progress |
+| 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | in progress |
 | 3 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders) | planned |
 | 4 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
 
@@ -103,6 +103,7 @@ clients, and the transforms they make possible.
 | Liveness | analysis | `print<liveness>` | live-in and live-out, upward-exposed uses, backward may problem, phi operands live-out of the incoming block, per-block dataflow vs per-value backward walk, register allocation | [Liveness.h](llvm/include/CompAlgo/Dataflow/Analysis/Liveness.h) |
 | Reaching definitions | analysis | `print<reaching-defs>` | definitions and uses of non-SSA variables (promotable allocas), downward-exposed definitions, forward may problem, uninitialized entry definitions, use-def and def-use chains, several reaching definitions where SSA puts a phi, D x U chains vs SSA | [ReachingDefs.h](llvm/include/CompAlgo/Dataflow/Analysis/ReachingDefs.h) |
 | Available expressions | analysis | `print<available-exprs>` | forward must problem, sets start full, fully redundant instructions (CSE), textbook vs SSA: no kill for arithmetic thanks to dominance, loads killed by stores, why not on -O0 IR (value numbering), redundancy without dominance, limitations: commutativity, PRE, store-to-load forwarding | [AvailableExprs.h](llvm/include/CompAlgo/Dataflow/Analysis/AvailableExprs.h) |
+| Very busy expressions | analysis | `print<very-busy-exprs>` | backward must problem, anticipated expressions, upward-exposed expressions, code hoisting and why it is legal, SSA needs the kill again going backward (operand definitions, phis), anticipation in PRE, loops and the zero-trip path, infinite loops | [VeryBusyExprs.h](llvm/include/CompAlgo/Dataflow/Analysis/VeryBusyExprs.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

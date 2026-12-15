@@ -7,8 +7,8 @@
 //===----------------------------------------------------------------------===//
 //
 // A dataflow framework: one solver shared by many analyses. Liveness,
-// reaching definitions and available expressions (this layer) are each a
-// short client of it: they say what their facts are and what each block
+// reaching definitions, available expressions and very busy expressions
+// (this layer) are each a short client of it: they say what their facts are and what each block
 // does to them, and the solver does the rest.
 //
 // Layer 0 already solved one dataflow problem by hand: dominators
