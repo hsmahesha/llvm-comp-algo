@@ -41,5 +41,8 @@ add_llvm_library(CompAlgo MODULE
   Dataflow/Analysis/ReachingDefs.cpp
   Dataflow/Analysis/VeryBusyExprs.cpp
 
+  # Layer 3, Sparse.
+  Sparse/Analysis/ControlDependence.cpp
+
   PLUGIN_TOOL opt
 )

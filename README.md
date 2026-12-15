@@ -53,7 +53,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
 | 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination, simple SSA constant propagation | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE, constant propagation) | done |
 | 2 | Dataflow | dataflow framework (gen/kill bitvectors): liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions | | DFS orders (solver order), SSA values and promotable allocas (facts) | done |
-| 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | planned |
+| 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | in progress |
 | 4 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders), available expressions | planned |
 | 5 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
 
@@ -107,6 +107,17 @@ bitvectors, such as aggressive DCE and SCCP, come in layer 3.
 | Reaching definitions | analysis | `print<reaching-defs>` | definitions and uses of non-SSA variables (promotable allocas), downward-exposed definitions, forward may problem, uninitialized entry definitions, use-def and def-use chains, several reaching definitions where SSA puts a phi, D x U chains vs SSA | [ReachingDefs.h](llvm/include/CompAlgo/Dataflow/Analysis/ReachingDefs.h) |
 | Available expressions | analysis | `print<available-exprs>` | forward must problem, sets start full, fully redundant instructions (CSE), textbook vs SSA: no kill for arithmetic thanks to dominance, loads killed by stores, why not on -O0 IR (value numbering), redundancy without dominance, limitations: commutativity, PRE, store-to-load forwarding | [AvailableExprs.h](llvm/include/CompAlgo/Dataflow/Analysis/AvailableExprs.h) |
 | Very busy expressions | analysis | `print<very-busy-exprs>` | backward must problem, anticipated expressions, upward-exposed expressions, code hoisting and why it is legal, SSA needs the kill again going backward (operand definitions, phis), anticipation in PRE, loops and the zero-trip path, infinite loops | [VeryBusyExprs.h](llvm/include/CompAlgo/Dataflow/Analysis/VeryBusyExprs.h) |
+
+### Layer 3: Sparse
+
+Optimistic optimization on SSA: assume code is dead, or values constant,
+until proven otherwise, and propagate along def-use chains instead of
+solving bitvectors per block. Control dependence comes first, as the
+prerequisite of aggressive DCE.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Control dependence | analysis | `print<control-dependence>` | branches that decide whether a block runs, post-dominance, reverse dominance frontier (reusing layer 0 and 1 code), the Ferrante-Ottenstein-Warren edge walk, non-transitivity, loops controlling themselves, not a dataflow problem, infinite loops, uses: ADCE, if-conversion, PDG, GPU divergence | [ControlDependence.h](llvm/include/CompAlgo/Sparse/Analysis/ControlDependence.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
