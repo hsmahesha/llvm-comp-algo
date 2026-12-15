@@ -71,6 +71,7 @@ add_llvm_library(CompAlgo MODULE
 
   # Layer 8, Vectorization.
   Vectorization/Transforms/LoopVectorizer.cpp
+  Vectorization/Transforms/SLPVectorizer.cpp
 
   PLUGIN_TOOL opt
 )

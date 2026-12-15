@@ -92,6 +92,7 @@ FUNCTION_PASS("distribute-loops", LoopDistributionPass())
 FUNCTION_PASS("fuse-loops", LoopFusionPass())
 FUNCTION_PASS("unroll-loops", LoopUnrollingPass())
 FUNCTION_PASS("vectorize-loops", LoopVectorizerPass())
+FUNCTION_PASS("vectorize-slp", SLPVectorizerPass())
 #undef FUNCTION_PASS
 
 #ifndef MODULE_PASS

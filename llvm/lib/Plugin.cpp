@@ -67,6 +67,7 @@
 #include "CompAlgo/Sparse/Transforms/ADCE.h"
 #include "CompAlgo/Sparse/Transforms/SCCP.h"
 #include "CompAlgo/Vectorization/Transforms/LoopVectorizer.h"
+#include "CompAlgo/Vectorization/Transforms/SLPVectorizer.h"
 
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Plugins/PassPlugin.h"

@@ -58,7 +58,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 5 | Loops | induction variables as a mini-SCEV (affine recurrences, simple trip counts) | loop-invariant code motion (LICM), strength reduction with linear function test replacement | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | done |
 | 6 | Interprocedural | | inlining (later: call graph analysis, function attribute inference) | SCCs (call graph recursion groups, bottom-up order), SCCP (what inlining enables) | done |
 | 7 | Dependence | dependence analysis from first principles (flow, anti and output dependences, loop-carried vs loop-independent, distance and direction vectors, ZIV, strong SIV and GCD tests) | loop interchange (tiling explained as strip-mining plus interchange), loop distribution and fusion, loop unrolling | induction variables (affine subscripts, trip counts), SCCs (distribution), natural loops and preheaders | done |
-| 8 | Vectorization | | loop vectorization (fixed vector factor 4, reductions, scalar epilogue), SLP vectorization (straight-line code, adjacent stores as seeds) | dependence analysis (legality), loop unrolling (the intuition) | in progress |
+| 8 | Vectorization | | loop vectorization (fixed vector factor 4, reductions, scalar epilogue), SLP vectorization (straight-line code, adjacent stores as seeds) | dependence analysis (legality), loop unrolling (the intuition) | done |
 
 Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
 MLIR track. Each layer below gets its own table once its first algorithm
@@ -175,6 +175,7 @@ Doing four iterations, or four statements, with one SIMD instruction.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Loop vectorization | transform | `vectorize-loops` | widening by a fixed factor of 4, legality from dependences (distance at least 4, lexically forward vs backward), runtime alias checks (named), uniform vs per-lane values, splats, the IV as a vector, consecutive and uniform accesses (gathers, scatters and if-conversion named), integer add reductions with a vector phi and a horizontal reduce, why float reductions need fast-math, scans are not reductions, the original loop kept as the scalar epilogue | [LoopVectorizer.h](llvm/include/CompAlgo/Vectorization/Transforms/LoopVectorizer.h) |
+| SLP vectorization | transform | `vectorize-slp` | superword-level parallelism in straight-line code, seeds of 4 consecutive stores (same row, offsets X + 0..3), the bottom-up tree of isomorphic bundles (vector instruction, consecutive load, constant, splat, gather), a simple cost (3 saved per vector node, 4 per gather), memory order when moving everything to the last store, full unrolling then SLP | [SLPVectorizer.h](llvm/include/CompAlgo/Vectorization/Transforms/SLPVectorizer.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
