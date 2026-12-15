@@ -57,7 +57,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 4 | Redundancy | | local value numbering, dominator-based value numbering (GVN), partial redundancy elimination (lazy code motion); optionally optimistic GVN by partitioning | dominator tree (scoped value numbering), available and very busy expressions and critical edge splitting (PRE), SCCP's optimism (partitioning GVN) | done |
 | 5 | Loops | induction variables as a mini-SCEV (affine recurrences, simple trip counts) | loop-invariant code motion (LICM), strength reduction with linear function test replacement | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | done |
 | 6 | Interprocedural | | inlining (later: call graph analysis, function attribute inference) | SCCs (call graph recursion groups, bottom-up order), SCCP (what inlining enables) | done |
-| 7 | Dependence | dependence analysis from first principles (flow, anti and output dependences, loop-carried vs loop-independent, distance and direction vectors, ZIV, strong SIV and GCD tests) | loop interchange (tiling explained as strip-mining plus interchange), loop distribution and fusion, loop unrolling | induction variables (affine subscripts, trip counts), SCCs (distribution), natural loops and preheaders | planned |
+| 7 | Dependence | dependence analysis from first principles (flow, anti and output dependences, loop-carried vs loop-independent, distance and direction vectors, ZIV, strong SIV and GCD tests) | loop interchange (tiling explained as strip-mining plus interchange), loop distribution and fusion, loop unrolling | induction variables (affine subscripts, trip counts), SCCs (distribution), natural loops and preheaders | in progress |
 | 8 | Vectorization | | loop vectorization (fixed vector factor 4, reductions, scalar epilogue), SLP vectorization (straight-line code, adjacent stores as seeds) | dependence analysis (legality), loop unrolling (the intuition) | planned |
 
 Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
@@ -155,6 +155,15 @@ Looking across calls: replacing a call with the body it calls.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Inlining | transform | `simple-inline` | why inlining is an enabler (constant arguments, then layers 2 to 5), the mechanics step by step (split, clone, remap, returns to a phi, allocas to the entry block), size threshold as a pass parameter, single-use internal functions, alwaysinline and noinline, call graph SCCs as recursion groups, bottom-up order (the CGSCC idea), what LLVM's InlineFunction adds | [Inliner.h](llvm/include/CompAlgo/Interprocedural/Transforms/Inliner.h) |
+
+### Layer 7: Dependence
+
+When two memory accesses in loops touch the same element, and what that
+forbids: the legality question behind every loop transformation.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Dependence analysis | analysis | `print<dependence>` | flow, anti and output dependences, iteration vectors, distance and direction vectors, loop-carried vs loop-independent, subscripts as affine functions of iteration numbers (from the mini-SCEV), the dependence equation tested subscript by subscript, ZIV, strong SIV (with the trip count bound), weak-zero SIV, GCD test, splitting a leading `*` into `<` `=` `>`, aliasing (identified objects, confused dependences), checked against LLVM's DependenceAnalysis | [Dependences.h](llvm/include/CompAlgo/Dependence/Analysis/Dependences.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

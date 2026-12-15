@@ -63,5 +63,8 @@ add_llvm_library(CompAlgo MODULE
   # Layer 6, Interprocedural.
   Interprocedural/Transforms/Inliner.cpp
 
+  # Layer 7, Dependence.
+  Dependence/Analysis/Dependences.cpp
+
   PLUGIN_TOOL opt
 )
