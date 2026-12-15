@@ -41,6 +41,11 @@
 // (DefUse.h). "Is this result used?" is `use_empty()`, O(1). No dataflow is
 // needed.
 //
+// The pass reads LLVM's own use lists, not the chains that DefUse.h builds.
+// A transform changes the IR as it goes, and LLVM updates its use lists on
+// every change; chains computed once, before the first deletion, would be
+// out of date right after it.
+//
 // 3. THE ALGORITHM: A WORKLIST
 // ----------------------------
 // Deleting a dead instruction removes its uses of its operands, and an

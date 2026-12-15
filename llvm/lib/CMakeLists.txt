@@ -30,6 +30,7 @@ add_llvm_library(CompAlgo MODULE
   Essentials/Analysis/PostDominators.cpp
 
   # Transforms.
+  Essentials/Transforms/SimpleConstProp.cpp
   Essentials/Transforms/SimpleDCE.cpp
 
   PLUGIN_TOOL opt
