@@ -49,7 +49,9 @@ add_llvm_library(CompAlgo MODULE
   Sparse/Transforms/SCCP.cpp
 
   # Layer 4, Redundancy.
+  Redundancy/Transforms/ValueNumbering.cpp
   Redundancy/Transforms/LocalValueNumbering.cpp
+  Redundancy/Transforms/DominatorValueNumbering.cpp
 
   PLUGIN_TOOL opt
 )

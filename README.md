@@ -131,6 +131,7 @@ redundancies with lazy code motion.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Local value numbering | transform | `local-value-numbering` | value numbers and leaders, hashing expressions, commutativity and swapped compares, chains, constant folding and integer identities, why not for floats, poison flags (andIRFlags), loads and store-to-load forwarding without alias analysis, vs available expressions, EarlyCSE and InstSimplify | [LocalValueNumbering.h](llvm/include/CompAlgo/Redundancy/Transforms/LocalValueNumbering.h) |
+| Dominator-based value numbering | transform | `dom-value-numbering` | preorder walk of the dominator tree, scoped hash table with an undo log, why a leader must dominate, meaningless and redundant phis, pessimistic loop phis (vs optimistic GVN), why dominance is not enough for memory (straight-edge rule), what is left for PRE, EarlyCSE | [DominatorValueNumbering.h](llvm/include/CompAlgo/Redundancy/Transforms/DominatorValueNumbering.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
