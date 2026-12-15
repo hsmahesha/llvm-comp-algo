@@ -79,6 +79,7 @@ FUNCTION_PASS("sparse-cond-const-prop", SCCPPass())
 FUNCTION_PASS("local-value-numbering", LocalValueNumberingPass())
 FUNCTION_PASS("dom-value-numbering", DominatorValueNumberingPass())
 FUNCTION_PASS("lazy-code-motion", LazyCodeMotionPass())
+FUNCTION_PASS("partition-value-numbering", PartitionValueNumberingPass())
 #undef FUNCTION_PASS
 
 // NOLINTEND

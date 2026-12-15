@@ -54,6 +54,7 @@
 #include "CompAlgo/Redundancy/Transforms/DominatorValueNumbering.h"
 #include "CompAlgo/Redundancy/Transforms/LazyCodeMotion.h"
 #include "CompAlgo/Redundancy/Transforms/LocalValueNumbering.h"
+#include "CompAlgo/Redundancy/Transforms/PartitionValueNumbering.h"
 #include "CompAlgo/Sparse/Analysis/ControlDependence.h"
 #include "CompAlgo/Sparse/Transforms/ADCE.h"
 #include "CompAlgo/Sparse/Transforms/SCCP.h"

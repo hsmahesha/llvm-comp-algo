@@ -53,6 +53,7 @@ add_llvm_library(CompAlgo MODULE
   Redundancy/Transforms/LocalValueNumbering.cpp
   Redundancy/Transforms/DominatorValueNumbering.cpp
   Redundancy/Transforms/LazyCodeMotion.cpp
+  Redundancy/Transforms/PartitionValueNumbering.cpp
 
   PLUGIN_TOOL opt
 )
