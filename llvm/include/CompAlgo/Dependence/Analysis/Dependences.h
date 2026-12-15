@@ -167,6 +167,14 @@
 //   * Arithmetic in 64 bits, as if nothing wraps.
 //   * Fixed-size arrays only (no delinearization), as in section 3.
 //
+// 9. TWO LOOPS AS ONE (FOR FUSION)
+// --------------------------------
+// Loop fusion (DistributionFusion.h) asks: if two adjacent loops with the
+// same iteration count were one loop, which dependences would there be?
+// The analysis can answer without fusing anything: given the two loops,
+// it treats the second loop's iteration number as the first one's, so
+// accesses of both loops have that loop in common and are tested as above.
+//
 // References:
 //   * R. Allen, K. Kennedy. Optimizing Compilers for Modern Architectures,
 //     chapters 2 and 3.
@@ -237,6 +245,12 @@ class Dependences {
 public:
   Dependences(llvm::Function &F, const NaturalLoops &NL,
               const InductionVariables &IV);
+
+  /// Section 9: the dependences as if \p Second were the same loop as
+  /// \p First (the caller checks that they run the same iterations).
+  Dependences(llvm::Function &F, const NaturalLoops &NL,
+              const InductionVariables &IV, const NaturalLoop &First,
+              const NaturalLoop &Second);
 
   llvm::ArrayRef<Dependence> dependences() const { return Deps; }
   llvm::ArrayRef<Independence> independences() const { return Indeps; }

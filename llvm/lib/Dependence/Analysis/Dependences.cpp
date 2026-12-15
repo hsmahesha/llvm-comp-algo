@@ -104,8 +104,10 @@ bool isIdentifiedObject(const Value *V) {
 class DependenceBuilder {
 public:
   DependenceBuilder(Dependences &Result, Function &F, const NaturalLoops &NL,
-                    const InductionVariables &IV)
-      : Result(Result), F(F), NL(NL), IV(IV) {}
+                    const InductionVariables &IV,
+                    const NaturalLoop *First = nullptr,
+                    const NaturalLoop *Second = nullptr)
+      : Result(Result), F(F), NL(NL), IV(IV), First(First), Second(Second) {}
   void run();
 
 private:
@@ -129,6 +131,12 @@ private:
   Function &F;
   const NaturalLoops &NL;
   const InductionVariables &IV;
+
+  /// Section 9: the loop whose iteration numbers are taken as another's.
+  const NaturalLoop *First, *Second;
+  const NaturalLoop *canon(const NaturalLoop *L) const {
+    return L == Second ? First : L;
+  }
 };
 
 std::optional<Access> DependenceBuilder::describe(Instruction &I) {
@@ -202,7 +210,7 @@ std::optional<Affine> DependenceBuilder::toAffine(Value *V, const Access &A,
         return std::nullopt;
       R.add(*Term, C);
     }
-    R.Loops[Rec->Loop] += Rec->Step.Const;
+    R.Loops[canon(Rec->Loop)] += Rec->Step.Const;
     return R;
   }
 
@@ -461,9 +469,9 @@ void DependenceBuilder::run() {
         continue; // Input dependences do not matter (section 1).
       SmallVector<const NaturalLoop *, 4> Common;
       for (unsigned L = 0; L < std::min(X.Nest.size(), Y.Nest.size()); ++L) {
-        if (X.Nest[L] != Y.Nest[L])
+        if (canon(X.Nest[L]) != canon(Y.Nest[L]))
           break;
-        Common.push_back(X.Nest[L]);
+        Common.push_back(canon(X.Nest[L]));
       }
       if (Common.empty())
         continue;
@@ -480,6 +488,12 @@ void DependenceBuilder::run() {
 Dependences::Dependences(Function &F, const NaturalLoops &NL,
                          const InductionVariables &IV) {
   DependenceBuilder(*this, F, NL, IV).run();
+}
+
+Dependences::Dependences(Function &F, const NaturalLoops &NL,
+                         const InductionVariables &IV, const NaturalLoop &First,
+                         const NaturalLoop &Second) {
+  DependenceBuilder(*this, F, NL, IV, &First, &Second).run();
 }
 
 //===----------------------------------------------------------------------===//
