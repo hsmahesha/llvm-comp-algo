@@ -125,6 +125,7 @@
 
 namespace llvm {
 class Function;
+class ICmpInst;
 class Instruction;
 class Type;
 class Value;
@@ -185,7 +186,9 @@ public:
   struct TripCount {
     LinearExpr Count;
     std::string Condition;
-    llvm::Type *Ty = nullptr; // The type of the compared values.
+    llvm::Type *Ty = nullptr;      // The type of the compared values.
+    llvm::ICmpInst *Cmp = nullptr; // The exit test,
+    bool ExitOnTrue = false;       // and the branch leaves when it is true.
   };
   const TripCount *getTripCount(const NaturalLoop &L) const;
 

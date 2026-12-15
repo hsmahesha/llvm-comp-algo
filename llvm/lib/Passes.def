@@ -83,6 +83,7 @@ FUNCTION_PASS("dom-value-numbering", DominatorValueNumberingPass())
 FUNCTION_PASS("lazy-code-motion", LazyCodeMotionPass())
 FUNCTION_PASS("partition-value-numbering", PartitionValueNumberingPass())
 FUNCTION_PASS("loop-invariant-code-motion", LICMPass())
+FUNCTION_PASS("strength-reduction", StrengthReductionPass())
 #undef FUNCTION_PASS
 
 // NOLINTEND

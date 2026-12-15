@@ -293,6 +293,7 @@ private:
       return;
 
     // The predicate on which the branch leaves the loop.
+    ExitOnTrue = !L.contains(Br->getSuccessor(0));
     CmpInst::Predicate Leave = L.contains(Br->getSuccessor(0))
                                    ? Cmp->getInversePredicate()
                                    : Cmp->getPredicate();
@@ -354,12 +355,13 @@ private:
     if (Count.isConstant() && Count.Const < 0)
       return; // It would wrap around: unknown here.
     IV.Counts[&L] = {std::move(Count), std::move(Cond),
-                     Cmp->getOperand(0)->getType()};
+                     Cmp->getOperand(0)->getType(), Cmp, ExitOnTrue};
   }
 
   InductionVariables &IV;
   const NaturalLoops &NL;
   DenseMap<const Value *, Affine> Known; // For the loop being analyzed.
+  bool ExitOnTrue = false;               // Of the exit test being analyzed.
   SmallPtrSet<const Value *, 4> BasicIVs;
 };
 
@@ -427,9 +429,8 @@ namespace {
 const SCEV *toSCEV(ScalarEvolution &SE, const LinearExpr &E, Type *Ty) {
   SCEVUse S = SE.getConstant(Ty, E.Const, /*isSigned=*/true);
   for (auto &[V, C] : E.Terms)
-    S = SE.getAddExpr(
-        S, SE.getMulExpr(SE.getConstant(Ty, C, /*isSigned=*/true),
-                         SE.getSCEV(V)));
+    S = SE.getAddExpr(S, SE.getMulExpr(SE.getConstant(Ty, C, /*isSigned=*/true),
+                                       SE.getSCEV(V)));
   return S.getPointer();
 }
 
@@ -443,9 +444,8 @@ void checkAgainstSCEV(Function &F, FunctionAnalysisManager &FAM,
     for (Instruction *I : IV.recurrencesOf(L)) {
       const Recurrence &R = *IV.getRecurrence(I);
       Type *Ty = I->getType();
-      const SCEV *Mine =
-          SE.getAddRecExpr(toSCEV(SE, R.Start, Ty), toSCEV(SE, R.Step, Ty), Lp,
-                           SCEV::FlagNone);
+      const SCEV *Mine = SE.getAddRecExpr(
+          toSCEV(SE, R.Start, Ty), toSCEV(SE, R.Step, Ty), Lp, SCEV::FlagNone);
       const SCEV *Theirs = SE.getSCEV(I);
       if (Mine != Theirs) {
         errs() << "induction-vars: " << *I << "\n  mine:  " << *Mine

@@ -58,6 +58,7 @@ add_llvm_library(CompAlgo MODULE
   # Layer 5, Loops.
   Loops/Analysis/InductionVariables.cpp
   Loops/Transforms/LICM.cpp
+  Loops/Transforms/StrengthReduction.cpp
 
   PLUGIN_TOOL opt
 )
