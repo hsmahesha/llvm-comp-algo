@@ -15,6 +15,7 @@
 //   FUNCTION_PASS     - anything opt can run with -passes=NAME: printer
 //                       passes for analyses (`print<...>`) and transforms
 //                       that change the IR.
+//   MODULE_PASS       - a pass over the whole module (interprocedural).
 //
 //===----------------------------------------------------------------------===//
 
@@ -85,5 +86,12 @@ FUNCTION_PASS("partition-value-numbering", PartitionValueNumberingPass())
 FUNCTION_PASS("loop-invariant-code-motion", LICMPass())
 FUNCTION_PASS("strength-reduction", StrengthReductionPass())
 #undef FUNCTION_PASS
+
+#ifndef MODULE_PASS
+#define MODULE_PASS(NAME, CREATE_PASS)
+#endif
+// Layer 6, Interprocedural.
+MODULE_PASS("simple-inline", SimpleInlinerPass())
+#undef MODULE_PASS
 
 // NOLINTEND

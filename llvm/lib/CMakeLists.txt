@@ -60,5 +60,8 @@ add_llvm_library(CompAlgo MODULE
   Loops/Transforms/LICM.cpp
   Loops/Transforms/StrengthReduction.cpp
 
+  # Layer 6, Interprocedural.
+  Interprocedural/Transforms/Inliner.cpp
+
   PLUGIN_TOOL opt
 )

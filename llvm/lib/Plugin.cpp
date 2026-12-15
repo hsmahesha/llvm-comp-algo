@@ -51,6 +51,7 @@
 #include "CompAlgo/Foundations/Analysis/SSADominance.h"
 #include "CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h"
 #include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
+#include "CompAlgo/Interprocedural/Transforms/Inliner.h"
 #include "CompAlgo/Loops/Analysis/InductionVariables.h"
 #include "CompAlgo/Loops/Transforms/LICM.h"
 #include "CompAlgo/Loops/Transforms/StrengthReduction.h"
@@ -82,6 +83,26 @@ static void registerCallbacks(PassBuilder &PB) {
 #define FUNCTION_PASS(NAME, CREATE_PASS)                                       \
   if (Name == NAME) {                                                          \
     FPM.addPass(CREATE_PASS);                                                  \
+    return true;                                                               \
+  }
+#include "Passes.def"
+        return false;
+      });
+
+  PB.registerPipelineParsingCallback(
+      [](StringRef Name, ModulePassManager &MPM,
+         ArrayRef<PassBuilder::PipelineElement>) {
+        // A pass with a parameter: simple-inline<threshold=N>.
+        if (Name.consume_front("simple-inline<threshold=")) {
+          unsigned Threshold;
+          if (!Name.consume_back(">") || Name.getAsInteger(10, Threshold))
+            return false;
+          MPM.addPass(SimpleInlinerPass(Threshold));
+          return true;
+        }
+#define MODULE_PASS(NAME, CREATE_PASS)                                         \
+  if (Name == NAME) {                                                          \
+    MPM.addPass(CREATE_PASS);                                                  \
     return true;                                                               \
   }
 #include "Passes.def"

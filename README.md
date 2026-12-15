@@ -56,7 +56,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | done |
 | 4 | Redundancy | | local value numbering, dominator-based value numbering (GVN), partial redundancy elimination (lazy code motion); optionally optimistic GVN by partitioning | dominator tree (scoped value numbering), available and very busy expressions and critical edge splitting (PRE), SCCP's optimism (partitioning GVN) | done |
 | 5 | Loops | induction variables as a mini-SCEV (affine recurrences, simple trip counts) | loop-invariant code motion (LICM), strength reduction with linear function test replacement | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | done |
-| 6 | Later | | inlining | the call graph, everything before | planned |
+| 6 | Interprocedural | | inlining (later: call graph analysis, function attribute inference) | SCCs (call graph recursion groups, bottom-up order), SCCP (what inlining enables) | done |
 
 Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
 MLIR track. Each layer below gets its own table once its first algorithm
@@ -145,6 +145,14 @@ describing induction variables, and making them cheaper.
 | Loop-invariant code motion | transform | `loop-invariant-code-motion` | hoisting vs sinking and when each applies, invariance on SSA, one reverse-postorder sweep for chains, speculation: cannot trap vs guaranteed to execute (dominates every exit), while vs do-while, LICM vs PRE, loads without alias analysis, making a preheader, canonical loop form and LCSSA, inner loops first, why hoisting keeps poison flags, sinking values used only after the loop into its exit (why the block must dominate the exit, why not loads or exit phis) | [LICM.h](llvm/include/CompAlgo/Loops/Transforms/LICM.h) |
 | Induction variables (mini-SCEV) | analysis | `print<induction-vars>` | add recurrences {start,+,step}, basic IVs as SCCs of the SSA graph (Tarjan from layer 0), derived IVs by recurrence algebra, what full SCEV adds (nested recurrences, casts, wrap flags), backedge-taken count for simple exits, step-2 and overflow pitfalls, self-check against ScalarEvolution | [InductionVariables.h](llvm/include/CompAlgo/Loops/Analysis/InductionVariables.h) |
 | Strength reduction and LFTR | transform | `strength-reduction` | multiply becomes an add carried in a new header phi, expanding linear expressions (vs SCEVExpander), why wraparound is harmless and poison flags are not, linear function test replacement, when LFTR is safe (odd step, or a constant count that cannot wrap), deleting the dead old IV, what OSR and loop-reduce add, self-check against ScalarEvolution | [StrengthReduction.h](llvm/include/CompAlgo/Loops/Transforms/StrengthReduction.h) |
+
+### Layer 6: Interprocedural
+
+Looking across calls: replacing a call with the body it calls.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Inlining | transform | `simple-inline` | why inlining is an enabler (constant arguments, then layers 2 to 5), the mechanics step by step (split, clone, remap, returns to a phi, allocas to the entry block), size threshold as a pass parameter, single-use internal functions, alwaysinline and noinline, call graph SCCs as recursion groups, bottom-up order (the CGSCC idea), what LLVM's InlineFunction adds | [Inliner.h](llvm/include/CompAlgo/Interprocedural/Transforms/Inliner.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
