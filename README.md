@@ -51,7 +51,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | Layer | Theme | Analyses | Transforms | Builds on | Status |
 |---|---|---|---|---|---|
 | 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
-| 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE) | in progress |
+| 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE) | done |
 | 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | planned |
 | 3 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders) | planned |
 | 4 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
@@ -89,6 +89,7 @@ optimizations reach for, built directly on layer 0.
 |---|---|---|---|---|
 | Natural loops | analysis | `print<natural-loops>` | back edges by dominance, loop body by a backward walk, loop nest and depth, latches, exits, preheaders, reducible vs irreducible CFGs | [NaturalLoops.h](llvm/include/CompAlgo/Essentials/Analysis/NaturalLoops.h) |
 | Post-dominators | analysis | `print<post-dom>` | post-dominance, reverse CFG, virtual exit node, infinite loops and blocks that never exit, reusing dominator code through GraphTraits, single-entry single-exit regions | [PostDominators.h](llvm/include/CompAlgo/Essentials/Analysis/PostDominators.h) |
+| Simple SSA dead code elimination | transform | `simple-dce` | dead instructions, side effects, why SSA makes DCE O(1) per value, worklist propagation, duplicate operands, limitations: dead cycles, dead branches, dead stores, mark-sweep and ADCE | [SimpleDCE.h](llvm/include/CompAlgo/Essentials/Transforms/SimpleDCE.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

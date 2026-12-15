@@ -29,5 +29,8 @@ add_llvm_library(CompAlgo MODULE
   Essentials/Analysis/NaturalLoops.cpp
   Essentials/Analysis/PostDominators.cpp
 
+  # Transforms.
+  Essentials/Transforms/SimpleDCE.cpp
+
   PLUGIN_TOOL opt
 )

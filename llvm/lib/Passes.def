@@ -59,6 +59,7 @@ FUNCTION_PASS("ssa-construction", SSAConstructionPass(/*Pruned=*/true))
 FUNCTION_PASS("ssa-construction-minimal",
               SSAConstructionPass(/*Pruned=*/false))
 FUNCTION_PASS("split-critical-edges", CriticalEdgeSplittingPass())
+FUNCTION_PASS("simple-dce", SimpleDCEPass())
 #undef FUNCTION_PASS
 
 // NOLINTEND
