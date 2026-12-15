@@ -52,6 +52,7 @@
 #include "CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h"
 #include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
 #include "CompAlgo/Redundancy/Transforms/DominatorValueNumbering.h"
+#include "CompAlgo/Redundancy/Transforms/LazyCodeMotion.h"
 #include "CompAlgo/Redundancy/Transforms/LocalValueNumbering.h"
 #include "CompAlgo/Sparse/Analysis/ControlDependence.h"
 #include "CompAlgo/Sparse/Transforms/ADCE.h"

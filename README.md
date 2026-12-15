@@ -132,6 +132,7 @@ redundancies with lazy code motion.
 |---|---|---|---|---|
 | Local value numbering | transform | `local-value-numbering` | value numbers and leaders, hashing expressions, commutativity and swapped compares, chains, constant folding and integer identities, why not for floats, poison flags (andIRFlags), loads and store-to-load forwarding without alias analysis, vs available expressions, EarlyCSE and InstSimplify | [LocalValueNumbering.h](llvm/include/CompAlgo/Redundancy/Transforms/LocalValueNumbering.h) |
 | Dominator-based value numbering | transform | `dom-value-numbering` | preorder walk of the dominator tree, scoped hash table with an undo log, why a leader must dominate, meaningless and redundant phis, pessimistic loop phis (vs optimistic GVN), why dominance is not enough for memory (straight-edge rule), what is left for PRE, EarlyCSE | [DominatorValueNumbering.h](llvm/include/CompAlgo/Redundancy/Transforms/DominatorValueNumbering.h) |
+| PRE by lazy code motion | transform | `lazy-code-motion` | partial redundancy, safety as anticipation (very busy), Earliest and Later equations on edges, Later on the layer 2 framework with EdgeGen, busy vs lazy placement, critical edge splitting, temporaries then SSA construction (layer 0) for the phis, poison flags across copies, do-while vs while loops (vs LICM), definite-assignment self-check | [LazyCodeMotion.h](llvm/include/CompAlgo/Redundancy/Transforms/LazyCodeMotion.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
