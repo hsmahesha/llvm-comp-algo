@@ -76,6 +76,7 @@ FUNCTION_PASS("simple-const-prop", SimpleConstPropPass())
 FUNCTION_PASS("simple-dce", SimpleDCEPass())
 FUNCTION_PASS("aggressive-dce", ADCEPass())
 FUNCTION_PASS("sparse-cond-const-prop", SCCPPass())
+FUNCTION_PASS("local-value-numbering", LocalValueNumberingPass())
 #undef FUNCTION_PASS
 
 // NOLINTEND

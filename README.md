@@ -54,7 +54,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination, simple SSA constant propagation | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE, constant propagation) | done |
 | 2 | Dataflow | dataflow framework (gen/kill bitvectors): liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions | | DFS orders (solver order), SSA values and promotable allocas (facts) | done |
 | 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | done |
-| 4 | Redundancy | | local value numbering, dominator-based value numbering (GVN), partial redundancy elimination (lazy code motion); optionally optimistic GVN by partitioning | dominator tree (scoped value numbering), available and very busy expressions and critical edge splitting (PRE), SCCP's optimism (partitioning GVN) | planned |
+| 4 | Redundancy | | local value numbering, dominator-based value numbering (GVN), partial redundancy elimination (lazy code motion); optionally optimistic GVN by partitioning | dominator tree (scoped value numbering), available and very busy expressions and critical edge splitting (PRE), SCCP's optimism (partitioning GVN) | in progress |
 | 5 | Loops | induction variables | loop-invariant code motion (LICM), strength reduction | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | planned |
 | 6 | Later | | inlining | the call graph, everything before | planned |
 
@@ -121,6 +121,16 @@ prerequisite of aggressive DCE.
 | Control dependence | analysis | `print<control-dependence>` | branches that decide whether a block runs, post-dominance, reverse dominance frontier (reusing layer 0 and 1 code), the Ferrante-Ottenstein-Warren edge walk, non-transitivity, loops controlling themselves, not a dataflow problem, infinite loops, uses: ADCE, if-conversion, PDG, GPU divergence | [ControlDependence.h](llvm/include/CompAlgo/Sparse/Analysis/ControlDependence.h) |
 | Aggressive dead code elimination (ADCE) | transform | `aggressive-dce` | pessimistic vs optimistic, mark and sweep, roots, strong liveness vs liveness (why not gen/kill), control dependence keeps useful branches, live phis keep their incoming edges, dead branches to a successor, forward progress and `mustprogress`, infinite loops, dead cycles and dead branches removed | [ADCE.h](llvm/include/CompAlgo/Sparse/Transforms/ADCE.h) |
 | Sparse conditional constant propagation (SCCP) | transform | `sparse-cond-const-prop` | three-level lattice and meet, optimistic vs pessimistic, executable edges, two worklists (CFG and SSA), phis meet only executable edges, why both at once beats separate passes, why not gen/kill, folding branches and deleting never-executed blocks, limitations: undef, identities, memory, ranges, ipsccp | [SCCP.h](llvm/include/CompAlgo/Sparse/Transforms/SCCP.h) |
+
+### Layer 4: Redundancy
+
+Finding computations that repeat an earlier one, and reusing the earlier
+result: first inside a block, then over the dominator tree, then partial
+redundancies with lazy code motion.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Local value numbering | transform | `local-value-numbering` | value numbers and leaders, hashing expressions, commutativity and swapped compares, chains, constant folding and integer identities, why not for floats, poison flags (andIRFlags), loads and store-to-load forwarding without alias analysis, vs available expressions, EarlyCSE and InstSimplify | [LocalValueNumbering.h](llvm/include/CompAlgo/Redundancy/Transforms/LocalValueNumbering.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

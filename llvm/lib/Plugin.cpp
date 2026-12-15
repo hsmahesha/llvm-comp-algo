@@ -51,6 +51,7 @@
 #include "CompAlgo/Foundations/Analysis/SSADominance.h"
 #include "CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h"
 #include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
+#include "CompAlgo/Redundancy/Transforms/LocalValueNumbering.h"
 #include "CompAlgo/Sparse/Analysis/ControlDependence.h"
 #include "CompAlgo/Sparse/Transforms/ADCE.h"
 #include "CompAlgo/Sparse/Transforms/SCCP.h"
