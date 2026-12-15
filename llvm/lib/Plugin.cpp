@@ -66,6 +66,7 @@
 #include "CompAlgo/Sparse/Analysis/ControlDependence.h"
 #include "CompAlgo/Sparse/Transforms/ADCE.h"
 #include "CompAlgo/Sparse/Transforms/SCCP.h"
+#include "CompAlgo/Unimodular/Analysis/IterationSpace.h"
 #include "CompAlgo/Vectorization/Transforms/LoopVectorizer.h"
 #include "CompAlgo/Vectorization/Transforms/SLPVectorizer.h"
 

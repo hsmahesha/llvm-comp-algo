@@ -43,6 +43,7 @@ FUNCTION_ANALYSIS("very-busy-exprs", VeryBusyExprsAnalysis())
 FUNCTION_ANALYSIS("control-dependence", ControlDependenceAnalysis())
 FUNCTION_ANALYSIS("induction-vars", InductionVariablesAnalysis())
 FUNCTION_ANALYSIS("dependence", DependencesAnalysis())
+FUNCTION_ANALYSIS("iteration-space", IterationSpaceAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -72,6 +73,7 @@ FUNCTION_PASS("print<control-dependence>",
               ControlDependencePrinterPass(errs()))
 FUNCTION_PASS("print<induction-vars>", InductionVariablesPrinterPass(errs()))
 FUNCTION_PASS("print<dependence>", DependencesPrinterPass(errs()))
+FUNCTION_PASS("print<iteration-space>", IterationSpacePrinterPass(errs()))
 // Transforms.
 FUNCTION_PASS("ssa-construction", SSAConstructionPass(/*Pruned=*/true))
 FUNCTION_PASS("ssa-construction-minimal",
