@@ -67,6 +67,8 @@
 #include "CompAlgo/Redundancy/Transforms/LazyCodeMotion.h"
 #include "CompAlgo/Redundancy/Transforms/LocalValueNumbering.h"
 #include "CompAlgo/Redundancy/Transforms/PartitionValueNumbering.h"
+#include "CompAlgo/Redundancy/Transforms/Peephole.h"
+#include "CompAlgo/Redundancy/Transforms/Reassociation.h"
 #include "CompAlgo/Sparse/Analysis/ControlDependence.h"
 #include "CompAlgo/Sparse/Analysis/ValueRanges.h"
 #include "CompAlgo/Sparse/Transforms/ADCE.h"

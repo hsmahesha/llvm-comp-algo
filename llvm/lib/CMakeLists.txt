@@ -58,6 +58,8 @@ add_llvm_library(CompAlgo MODULE
   Redundancy/Transforms/DominatorValueNumbering.cpp
   Redundancy/Transforms/LazyCodeMotion.cpp
   Redundancy/Transforms/PartitionValueNumbering.cpp
+  Redundancy/Transforms/Peephole.cpp
+  Redundancy/Transforms/Reassociation.cpp
 
   # Layer 5, Loops.
   Loops/Analysis/InductionVariables.cpp
