@@ -185,6 +185,7 @@ Loop transformations as integer matrices acting on the iteration space.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Iteration space | analysis | `print<iteration-space>` | a loop nest as the integer points of a polyhedron, affine constraints from IV starts and exit tests, lexicographic order, Fourier-Motzkin elimination back to loop bounds (max of lower, min of upper, ceil and floor), the real shadow and why it is harmless for loops, conditions on symbols, dependence vectors as the other half of the model | [IterationSpace.h](llvm/include/CompAlgo/Unimodular/Analysis/IterationSpace.h) |
+| Unimodular transformation | transform | `unimodular-transform<1 0;1 1>` | a loop transformation as an integer matrix T on iteration vectors, why det = ±1 (integer inverse, Cramer's rule), interchange, reversal and skewing as elementary matrices and their products, Bareiss determinant, legality as T·d lexicographically positive (interval arithmetic for directions), new bounds by Fourier-Motzkin on C·T⁻¹, code generation with smax/smin and the old IVs as T⁻¹·y; skewing makes the (1, −1) interchange legal | [IntMatrix.h](llvm/include/CompAlgo/Unimodular/Analysis/IntMatrix.h), [UnimodularTransform.h](llvm/include/CompAlgo/Unimodular/Transforms/UnimodularTransform.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

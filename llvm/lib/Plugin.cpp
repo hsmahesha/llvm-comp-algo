@@ -67,6 +67,7 @@
 #include "CompAlgo/Sparse/Transforms/ADCE.h"
 #include "CompAlgo/Sparse/Transforms/SCCP.h"
 #include "CompAlgo/Unimodular/Analysis/IterationSpace.h"
+#include "CompAlgo/Unimodular/Transforms/UnimodularTransform.h"
 #include "CompAlgo/Vectorization/Transforms/LoopVectorizer.h"
 #include "CompAlgo/Vectorization/Transforms/SLPVectorizer.h"
 
@@ -87,6 +88,15 @@ static void registerCallbacks(PassBuilder &PB) {
   PB.registerPipelineParsingCallback(
       [](StringRef Name, FunctionPassManager &FPM,
          ArrayRef<PassBuilder::PipelineElement>) {
+        // A pass with a parameter: unimodular-transform<1 0;1 1>, the
+        // matrix row by row.
+        if (Name.consume_front("unimodular-transform<")) {
+          std::optional<IntMatrix> T;
+          if (!Name.consume_back(">") || !(T = IntMatrix::parse(Name)))
+            return false;
+          FPM.addPass(UnimodularTransformPass(*T));
+          return true;
+        }
 #define FUNCTION_PASS(NAME, CREATE_PASS)                                       \
   if (Name == NAME) {                                                          \
     FPM.addPass(CREATE_PASS);                                                  \

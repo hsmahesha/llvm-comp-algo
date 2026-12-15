@@ -74,7 +74,9 @@ add_llvm_library(CompAlgo MODULE
   Vectorization/Transforms/SLPVectorizer.cpp
 
   # Layer 9, Unimodular.
+  Unimodular/Analysis/IntMatrix.cpp
   Unimodular/Analysis/IterationSpace.cpp
+  Unimodular/Transforms/UnimodularTransform.cpp
 
   PLUGIN_TOOL opt
 )
