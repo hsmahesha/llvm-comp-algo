@@ -59,6 +59,8 @@
 #include "CompAlgo/Interprocedural/Transforms/Inliner.h"
 #include "CompAlgo/Loops/Analysis/InductionVariables.h"
 #include "CompAlgo/Loops/Transforms/LICM.h"
+#include "CompAlgo/Loops/Transforms/LoopRotation.h"
+#include "CompAlgo/Loops/Transforms/LoopSimplify.h"
 #include "CompAlgo/Loops/Transforms/StrengthReduction.h"
 #include "CompAlgo/Redundancy/Transforms/DominatorValueNumbering.h"
 #include "CompAlgo/Redundancy/Transforms/LazyCodeMotion.h"
