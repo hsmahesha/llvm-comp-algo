@@ -51,6 +51,7 @@
 #include "CompAlgo/Foundations/Analysis/SSADominance.h"
 #include "CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h"
 #include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
+#include "CompAlgo/Loops/Analysis/InductionVariables.h"
 #include "CompAlgo/Loops/Transforms/LICM.h"
 #include "CompAlgo/Redundancy/Transforms/DominatorValueNumbering.h"
 #include "CompAlgo/Redundancy/Transforms/LazyCodeMotion.h"

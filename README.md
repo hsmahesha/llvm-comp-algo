@@ -143,6 +143,7 @@ describing induction variables, and making them cheaper.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Loop-invariant code motion | transform | `loop-invariant-code-motion` | invariance on SSA, one reverse-postorder sweep for chains, speculation: cannot trap vs guaranteed to execute (dominates every exit), while vs do-while, LICM vs PRE, loads without alias analysis, making a preheader, canonical loop form and LCSSA, inner loops first, why hoisting keeps poison flags | [LICM.h](llvm/include/CompAlgo/Loops/Transforms/LICM.h) |
+| Induction variables (mini-SCEV) | analysis | `print<induction-vars>` | add recurrences {start,+,step}, basic IVs as SCCs of the SSA graph (Tarjan from layer 0), derived IVs by recurrence algebra, what full SCEV adds (nested recurrences, casts, wrap flags), backedge-taken count for simple exits, step-2 and overflow pitfalls, self-check against ScalarEvolution | [InductionVariables.h](llvm/include/CompAlgo/Loops/Analysis/InductionVariables.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

@@ -40,6 +40,7 @@ FUNCTION_ANALYSIS("reaching-defs", ReachingDefsAnalysis())
 FUNCTION_ANALYSIS("available-exprs", AvailableExprsAnalysis())
 FUNCTION_ANALYSIS("very-busy-exprs", VeryBusyExprsAnalysis())
 FUNCTION_ANALYSIS("control-dependence", ControlDependenceAnalysis())
+FUNCTION_ANALYSIS("induction-vars", InductionVariablesAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -67,6 +68,7 @@ FUNCTION_PASS("print<very-busy-exprs>",
               VeryBusyExprsPrinterPass(errs()))
 FUNCTION_PASS("print<control-dependence>",
               ControlDependencePrinterPass(errs()))
+FUNCTION_PASS("print<induction-vars>", InductionVariablesPrinterPass(errs()))
 // Transforms.
 FUNCTION_PASS("ssa-construction", SSAConstructionPass(/*Pruned=*/true))
 FUNCTION_PASS("ssa-construction-minimal",
