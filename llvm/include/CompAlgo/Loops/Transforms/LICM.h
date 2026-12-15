@@ -6,10 +6,28 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// Loop-invariant code motion (LICM): move computations whose value does not
-// change from one iteration to the next out of the loop, into its
-// preheader, so they run once instead of every time around. The first
-// lesson of layer 5 (loops).
+// Loop-invariant code motion (LICM): move computations out of a loop, so
+// they run once instead of every time around. The first lesson of layer 5
+// (loops). There are two directions:
+//
+//   * HOISTING moves a computation UP, into the preheader, to run once
+//     BEFORE the loop. It applies when the value is the same on every
+//     iteration (loop invariant, section 1) and running it early is safe
+//     (section 2).
+//   * SINKING moves a computation DOWN, into the exit, to run once AFTER
+//     the loop. It applies when the value changes from iteration to
+//     iteration, but nothing in the loop uses it: only the last value
+//     matters, to code after the loop (section 9).
+//
+// Which one applies, by what the loop does with the value:
+//
+//   same every iteration, safe to run early  ->  hoist (sections 1, 2)
+//   changes, used only after the loop        ->  sink (section 9)
+//   changes, used in the loop                ->  stays: it is real work
+//
+// Hoisting is tried first. Sinking is then tried on what is left; an
+// invariant that could not be hoisted (it might trap) cannot be sunk
+// either, as the two safety conditions are the same (section 9).
 //
 // 1. INVARIANT
 // ------------
@@ -101,14 +119,65 @@
 //
 // 8. WHAT LLVM DOES
 // -----------------
-// LLVM's LICM hoists (as here) and also *sinks*: moves computations used
-// only after the loop into its exits. It works on loops in canonical form
-// and LCSSA, and uses alias analysis and MemorySSA for memory.
+// LLVM's LICM hoists and sinks, as here. It works on loops in canonical
+// form and LCSSA, so it sinks by cloning a computation into each exit that
+// needs it and replacing the exit's LCSSA phi, and uses alias analysis and
+// MemorySSA for memory.
 //
-// 9. LIMITATIONS
-// --------------
+// 9. SINKING
+// ----------
+//   loop:                              loop:
+//     %i = phi [0, %ph], [%i.next, %loop]  %i = phi ...
+//     %t = mul i32 %i, %c                  %i.next = add i32 %i, 1
+//     %i.next = add i32 %i, 1              ...
+//     br %done, %exit, %loop               br %done, %exit, %loop
+//   exit:                              exit:
+//     use %t                               %t = mul i32 %i, %c
+//                                          use %t
+//
+// %t changes every iteration (it uses %i), so it cannot be hoisted. But
+// only the value of the LAST iteration reaches %exit, so it is enough to
+// compute it once, there. An instruction I in block B is sunk into the
+// loop's exit block X when
+//
+//   a. it is a pure computation, not a load: a store later in the final
+//      iteration could change what a load would read;
+//   b. nothing in the loop uses it, and no user is a phi (an exit phi is
+//      LCSSA's form; LLVM handles it, this pass does not);
+//   c. the loop has exactly one exit block X, and B dominates X.
+//
+// Condition c is what makes it correct. It says I ran in the FINAL
+// iteration, and so did its operands' definitions, which come before it
+// in that iteration; nothing redefines them before the loop leaves. So at
+// X the operands still hold the values I used, and recomputing I there
+// gives the value its users saw.
+//
+// On SSA, condition c comes almost for free: a definition dominates its
+// uses, so with one exit block and only ordinary (non-phi) users after the
+// loop, B must dominate X; any path into X avoiding B would continue to
+// the users avoiding B too. That is why a value of a while loop's body
+// cannot be used after the loop at all, except carried around through a
+// header phi (an accumulator), and phis are never sunk. The pass checks c
+// anyway: it is the reason sinking is right, and it is what an LCSSA-based
+// version (exit phis, several exits) must check for real.
+//
+// Sinking needs no speculation argument: the computation runs once, on
+// the paths where it ran anyway (condition c), so it cannot add a trap.
+// That is the same condition as hoisting's rule b (section 2) for an
+// invariant: hoisting is tried first, so an invariant that might trap and
+// fails rule b fails c too, and stays.
+//
+// The loop's blocks are visited backwards, bottom-up, so in a chain
+// `%t = mul ...; %u = add %t, 1` with only %u used after the loop, %u
+// sinks first, and then %t, whose only user is now outside, follows it,
+// in front of it.
+//
+// 10. LIMITATIONS
+// ---------------
 //   * No alias analysis: one write in the loop pins every load.
-//   * No sinking, no scalar promotion.
+//   * No scalar promotion.
+//   * Sinking only into a loop's single exit block, and never a load
+//     (section 9).
 //   * Loops without an exit (infinite loops) get rule a only.
 //
 // References:
@@ -131,7 +200,8 @@ class Function;
 
 namespace compalgo {
 
-/// Hoists loop-invariant code into preheaders (sections 1 and 2):
+/// Hoists loop-invariant code into preheaders (sections 1 and 2), and sinks
+/// code used only after a loop into its exit (section 9):
 /// `opt -passes=loop-invariant-code-motion`.
 class LICMPass : public llvm::OptionalPassInfoMixin<LICMPass> {
 public:

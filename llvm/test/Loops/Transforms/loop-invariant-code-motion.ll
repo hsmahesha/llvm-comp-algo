@@ -2,8 +2,8 @@
 ; RUN:   -passes=loop-invariant-code-motion -S %s | FileCheck %s
 
 ; Each function's whole body is checked with CHECK-NEXT. In builds with
-; assertions enabled, the pass checks that nothing hoistable is left in any
-; loop, and verifies the IR it produces.
+; assertions enabled, the pass checks that nothing it could hoist or sink is
+; left in any loop, and verifies the IR it produces.
 
 ; LICM.h, section 3: lazy-code-motion.ll's while_loop, which PRE leaves
 ; alone. a * b cannot trap, so speculating it into the preheader is fine.
@@ -314,4 +314,200 @@ loop:
   br i1 %done, label %exit, label %loop
 exit:
   ret i32 %i.next
+}
+
+; Sinking (section 9).
+
+declare void @use(i32)
+
+; LICM.h, section 9: %t changes every iteration, so it cannot be hoisted,
+; but only its last value is used, after the loop: it sinks to %exit.
+; CHECK-LABEL: define i32 @sink_basic(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  loop:
+; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+; CHECK-NEXT:    %i.next = add i32 %i, 1
+; CHECK-NEXT:    %done = icmp eq i32 %i.next, %n
+; CHECK-NEXT:    br i1 %done, label %exit, label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  exit:
+; CHECK-NEXT:    %t = mul i32 %i, %c
+; CHECK-NEXT:    ret i32 %t
+; CHECK-NEXT:  }
+define i32 @sink_basic(i32 %c, i32 %n) {
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+  %t = mul i32 %i, %c
+  %i.next = add i32 %i, 1
+  %done = icmp eq i32 %i.next, %n
+  br i1 %done, label %exit, label %loop
+exit:
+  ret i32 %t
+}
+
+; Section 9: bottom-up, %u sinks first, then %t follows it, in front.
+; CHECK-LABEL: define i32 @sink_chain(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  loop:
+; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+; CHECK-NEXT:    %i.next = add i32 %i, 1
+; CHECK-NEXT:    %done = icmp eq i32 %i.next, %n
+; CHECK-NEXT:    br i1 %done, label %exit, label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  exit:
+; CHECK-NEXT:    %t = mul i32 %i, 4
+; CHECK-NEXT:    %u = add i32 %t, 1
+; CHECK-NEXT:    ret i32 %u
+; CHECK-NEXT:  }
+define i32 @sink_chain(i32 %n) {
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+  %t = mul i32 %i, 4
+  %u = add i32 %t, 1
+  %i.next = add i32 %i, 1
+  %done = icmp eq i32 %i.next, %n
+  br i1 %done, label %exit, label %loop
+exit:
+  ret i32 %u
+}
+
+; Section 9b: the loop uses %t on every iteration: real work, it stays.
+; CHECK-LABEL: define i32 @used_in_loop(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  loop:
+; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+; CHECK-NEXT:    %t = mul i32 %i, %c
+; CHECK-NEXT:    call void @use(i32 %t)
+; CHECK-NEXT:    %i.next = add i32 %i, 1
+; CHECK-NEXT:    %done = icmp eq i32 %i.next, %n
+; CHECK-NEXT:    br i1 %done, label %exit, label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  exit:
+; CHECK-NEXT:    ret i32 %t
+; CHECK-NEXT:  }
+define i32 @used_in_loop(i32 %c, i32 %n) {
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+  %t = mul i32 %i, %c
+  call void @use(i32 %t)
+  %i.next = add i32 %i, 1
+  %done = icmp eq i32 %i.next, %n
+  br i1 %done, label %exit, label %loop
+exit:
+  ret i32 %t
+}
+
+; Section 9c: two exit blocks: not sunk here (LLVM would clone %t into
+; each exit that needs it).
+; CHECK-LABEL: define i32 @two_exits(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  loop:
+; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %latch ]
+; CHECK-NEXT:    %t = mul i32 %i, %c
+; CHECK-NEXT:    br i1 %b, label %early, label %latch
+; CHECK-EMPTY:
+; CHECK-NEXT:  latch:
+; CHECK-NEXT:    %i.next = add i32 %i, 1
+; CHECK-NEXT:    %done = icmp eq i32 %i.next, %n
+; CHECK-NEXT:    br i1 %done, label %exit, label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  early:
+; CHECK-NEXT:    ret i32 0
+; CHECK-EMPTY:
+; CHECK-NEXT:  exit:
+; CHECK-NEXT:    ret i32 %t
+; CHECK-NEXT:  }
+define i32 @two_exits(i32 %c, i32 %n, i1 %b) {
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %i.next, %latch ]
+  %t = mul i32 %i, %c
+  br i1 %b, label %early, label %latch
+latch:
+  %i.next = add i32 %i, 1
+  %done = icmp eq i32 %i.next, %n
+  br i1 %done, label %exit, label %loop
+early:
+  ret i32 0
+exit:
+  ret i32 %t
+}
+
+; Section 9b: an exit phi (LCSSA form) uses %t: not sunk here.
+; CHECK-LABEL: define i32 @exit_phi(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  loop:
+; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+; CHECK-NEXT:    %t = mul i32 %i, %c
+; CHECK-NEXT:    %i.next = add i32 %i, 1
+; CHECK-NEXT:    %done = icmp eq i32 %i.next, %n
+; CHECK-NEXT:    br i1 %done, label %exit, label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  exit:
+; CHECK-NEXT:    %t.lcssa = phi i32 [ %t, %loop ]
+; CHECK-NEXT:    ret i32 %t.lcssa
+; CHECK-NEXT:  }
+define i32 @exit_phi(i32 %c, i32 %n) {
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+  %t = mul i32 %i, %c
+  %i.next = add i32 %i, 1
+  %done = icmp eq i32 %i.next, %n
+  br i1 %done, label %exit, label %loop
+exit:
+  %t.lcssa = phi i32 [ %t, %loop ]
+  ret i32 %t.lcssa
+}
+
+; Section 9a: a load is never sunk; the store after it in the same
+; iteration could change what it reads. %q is used by the load, in the
+; loop: it stays too.
+; CHECK-LABEL: define i32 @load_after(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    br label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  loop:
+; CHECK-NEXT:    %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+; CHECK-NEXT:    %q = getelementptr i32, ptr %p, i32 %i
+; CHECK-NEXT:    %v = load i32, ptr %q, align 4
+; CHECK-NEXT:    store i32 %i, ptr %p, align 4
+; CHECK-NEXT:    %i.next = add i32 %i, 1
+; CHECK-NEXT:    %done = icmp eq i32 %i.next, %n
+; CHECK-NEXT:    br i1 %done, label %exit, label %loop
+; CHECK-EMPTY:
+; CHECK-NEXT:  exit:
+; CHECK-NEXT:    ret i32 %v
+; CHECK-NEXT:  }
+define i32 @load_after(ptr %p, i32 %n) {
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %i.next, %loop ]
+  %q = getelementptr i32, ptr %p, i32 %i
+  %v = load i32, ptr %q
+  store i32 %i, ptr %p
+  %i.next = add i32 %i, 1
+  %done = icmp eq i32 %i.next, %n
+  br i1 %done, label %exit, label %loop
+exit:
+  ret i32 %v
 }

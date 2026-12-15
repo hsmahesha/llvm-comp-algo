@@ -121,6 +121,39 @@ bool hoistLoop(const NaturalLoop &L, const DomTree<BasicBlock *> &DT) {
   return Changed;
 }
 
+/// Section 9: true if \p I can move into \p L's exit block now.
+bool canSink(Instruction &I, const NaturalLoop &L,
+             const DomTree<BasicBlock *> &DT) {
+  // a. A pure computation, not a load.
+  if (!isa<BinaryOperator, CmpInst, CastInst, SelectInst, GetElementPtrInst>(I))
+    return false;
+  // b. Used, but only outside the loop, and not by a phi.
+  if (I.use_empty())
+    return false;
+  for (User *U : I.users()) {
+    auto *UI = cast<Instruction>(U);
+    if (isa<PHINode>(UI) || L.contains(UI->getParent()))
+      return false;
+  }
+  // c. One exit block, which I's block dominates: I ran in the final
+  // iteration.
+  return L.Exits.size() == 1 && DT.dominates(I.getParent(), L.Exits.front());
+}
+
+/// Sinks what it can out of \p L, bottom-up (section 9).
+bool sinkLoop(const NaturalLoop &L, const DomTree<BasicBlock *> &DT) {
+  bool Changed = false;
+  for (BasicBlock *BB : reverse(L.Blocks))
+    for (Instruction &I : make_early_inc_range(reverse(*BB)))
+      if (canSink(I, L, DT)) {
+        // At the top of the exit: before every use there, and before
+        // what sank earlier (later in the chain).
+        I.moveBefore(L.Exits.front()->getFirstInsertionPt());
+        Changed = true;
+      }
+  return Changed;
+}
+
 } // namespace
 
 PreservedAnalyses LICMPass::run(Function &F, FunctionAnalysisManager &FAM) {
@@ -139,6 +172,7 @@ PreservedAnalyses LICMPass::run(Function &F, FunctionAnalysisManager &FAM) {
   for (const NaturalLoop &L : reverse(NL.loops())) {
     assert(L.Preheader && "every loop has a preheader by now");
     Changed |= hoistLoop(L, DT);
+    Changed |= sinkLoop(L, DT); // Section 9: what hoisting left.
   }
 
 #ifndef NDEBUG
@@ -147,9 +181,9 @@ PreservedAnalyses LICMPass::run(Function &F, FunctionAnalysisManager &FAM) {
     LoopFacts Facts = factsOf(L);
     for (BasicBlock *BB : L.Blocks)
       for (Instruction &I : *BB)
-        if (canHoist(I, L, Facts, DT)) {
-          errs() << "LICM: " << I << " could still be hoisted\n";
-          llvm_unreachable("LICM missed a hoistable instruction");
+        if (canHoist(I, L, Facts, DT) || canSink(I, L, DT)) {
+          errs() << "LICM: " << I << " could still be moved\n";
+          llvm_unreachable("LICM missed an instruction it could move");
         }
   }
   assert(!verifyFunction(F, &errs()) && "LICM produced invalid IR");
