@@ -43,9 +43,11 @@ add_llvm_library(CompAlgo MODULE
 
   # Layer 3, Sparse.
   Sparse/Analysis/ControlDependence.cpp
+  Sparse/Analysis/ValueRanges.cpp
 
   # Transforms.
   Sparse/Transforms/ADCE.cpp
+  Sparse/Transforms/FoldRangeChecks.cpp
   Sparse/Transforms/SCCP.cpp
 
   # Layer 4, Redundancy.
