@@ -72,7 +72,7 @@
 //
 // with fresh loads each time, so two `a + b` never have the same operands.
 // Seeing that %1 and a later load of %a hold the same value is *value
-// numbering* (layer 3). On SSA the operands are the values themselves, so
+// numbering* (layer 4). On SSA the operands are the values themselves, so
 // equal expressions look equal.
 //
 // What SSA does not change: the dataflow equations, intersection as the
@@ -141,7 +141,7 @@
 // In(join) = {e0, e1} ∩ {e1, e2} = {e1}.
 //
 // Note that neither %t1 nor %t2 dominates %t3, yet %t3 is redundant.
-// Dominator-based CSE (layer 3, GVN) only reuses a computation that
+// Dominator-based CSE (layer 4, GVN) only reuses a computation that
 // dominates the new one, so it misses this; available expressions finds
 // it. To actually delete %t3, a phi of %t1 and %t2 must be put in join.
 //
@@ -150,7 +150,7 @@
 //   * Operand order matters: `add %a, %b` and `add %b, %a` are different
 //     expressions, though add is commutative. So are `add %x, 1` and
 //     `add %y, 1` when %x and %y are equal values. Spotting both is value
-//     numbering (layer 3).
+//     numbering (layer 4).
 //   * Fully redundant only: an expression computed on some paths but not
 //     all is not available. Removing those partial redundancies is PRE.
 //   * A store makes the stored value known (`store %a, ptr %x` then

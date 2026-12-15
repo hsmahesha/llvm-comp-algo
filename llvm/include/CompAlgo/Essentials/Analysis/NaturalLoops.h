@@ -40,7 +40,7 @@
 //   * exit block:  a block outside the loop with a predecessor inside it.
 //   * preheader:   the only predecessor of the header from outside the loop,
 //                  if it has the header as its only successor. Code hoisted
-//                  out of the loop goes there (LICM, layer 3).
+//                  out of the loop goes there (LICM, layer 4).
 //
 // 2. WHY COMPILERS CARE
 // ---------------------

@@ -41,7 +41,7 @@
 //     -Wsometimes-uninitialized is a dataflow analysis of this kind
 //     (clang/lib/Analysis/UninitializedValues.cpp).
 //   * Loop-invariant code: a use inside a loop is invariant if all the
-//     definitions reaching it are outside the loop (layer 3, LICM).
+//     definitions reaching it are outside the loop (layer 4, LICM).
 //   * After leaving SSA, in the backend: LLVM's ReachingDefAnalysis works
 //     on machine instructions and physical registers, which are not SSA.
 //

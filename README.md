@@ -38,7 +38,7 @@ elimination simple (layer 1).
 
 The layer also tells you how hard a problem is compared with the others.
 Simple dead code elimination (layer 1) only needs def-use chains: delete
-what nobody uses. Sparse conditional constant propagation (layer 2) needs a
+what nobody uses. Sparse conditional constant propagation (layer 3) needs a
 lattice of values, two worklists and reasoning about which branches can be
 taken, so it comes later.
 
@@ -52,9 +52,10 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 |---|---|---|---|---|---|
 | 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
 | 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination, simple SSA constant propagation | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE, constant propagation) | done |
-| 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | in progress |
-| 3 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders) | planned |
-| 4 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
+| 2 | Dataflow | dataflow framework (gen/kill bitvectors): liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions | | DFS orders (solver order), SSA values and promotable allocas (facts) | done |
+| 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | planned |
+| 4 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders), available expressions | planned |
+| 5 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
 
 Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
 MLIR track. Each layer below gets its own table once its first algorithm
@@ -94,8 +95,10 @@ optimizations reach for, built directly on layer 0.
 
 ### Layer 2: Dataflow
 
-One solver for many analyses: the gen/kill dataflow framework, its classic
-clients, and the transforms they make possible.
+One solver for many analyses: the gen/kill bitvector dataflow framework and
+its four classic clients, one for each combination of direction (forward or
+backward) and meet (may or must). Optimizations that need more than gen/kill
+bitvectors, such as aggressive DCE and SCCP, come in layer 3.
 
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|

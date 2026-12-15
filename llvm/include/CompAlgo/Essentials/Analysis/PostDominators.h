@@ -39,10 +39,10 @@
 //
 // 2. WHY COMPILERS CARE
 // ---------------------
-//   * Control dependence (layer 2): B is control dependent on a branch if
+//   * Control dependence (layer 3): B is control dependent on a branch if
 //     the branch decides whether B runs. It is computed as the dominance
 //     frontier of the reverse CFG, i.e. from the post-dominator tree.
-//   * Aggressive dead code elimination (layer 2) keeps a branch only if
+//   * Aggressive dead code elimination (layer 3) keeps a branch only if
 //     some useful code is control dependent on it.
 //   * "If A runs, B runs after it": B post-dominates A. Code can be sunk
 //     from A to B, or a check moved, without running it on paths where it
@@ -300,7 +300,7 @@ public:
   }
 
   /// The reverse CFG and its dominator tree, for clients that walk the
-  /// tree (control dependence, in layer 2).
+  /// tree (control dependence, in layer 3).
   const ReverseCFG &reverseCFG() const { return RCFG; }
   const DomTree<Node *> &tree() const { return Tree; }
 

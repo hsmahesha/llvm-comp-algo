@@ -13,7 +13,7 @@
 //
 // This is the second transform of layer 1, the companion of simple dead
 // code elimination (SimpleDCE.h): both walk def-use chains with a
-// worklist, and both are the simple versions of a layer 2 algorithm (sparse
+// worklist, and both are the simple versions of a layer 3 algorithm (sparse
 // conditional constant propagation, SCCP; aggressive DCE).
 //
 // 1. FOLDING AND PROPAGATION
@@ -135,7 +135,7 @@
 //      otherwise ("unknown" at first, at the top of a lattice), then
 //      lower values as evidence comes in. Assume %i2 unknown: %i is 1
 //      (unknown values are ignored at a phi), so %i2 is 1 * 1 = 1, and
-//      everything is consistent: both are 1. This is SCCP (layer 2).
+//      everything is consistent: both are 1. This is SCCP (layer 3).
 //
 //   b. Branches that are never taken. In
 //

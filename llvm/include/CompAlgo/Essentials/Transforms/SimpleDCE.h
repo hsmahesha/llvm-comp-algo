@@ -112,13 +112,13 @@
 //      live the operands of everything live, until nothing changes; delete
 //      what was never marked. %i and %i.next are never marked. This is
 //      mark-sweep DCE, and with control dependence it is aggressive DCE
-//      (ADCE, layer 2).
+//      (ADCE, layer 3).
 //
 //   b. Dead branches. For `if (c) x = 1; else x = 2;` with x never read,
 //      the phi of x is deleted, but the `br i1 %c` and the two empty arms
 //      stay: a branch is a terminator, and %c is used by it. Removing
 //      control flow needs to know which branches decide anything that
-//      matters: control dependence (ADCE, layer 2), and simplifycfg to
+//      matters: control dependence (ADCE, layer 3), and simplifycfg to
 //      clean up the empty blocks.
 //
 //   c. Dead stores. `store i32 1, ptr %p` writes memory, so it has a side

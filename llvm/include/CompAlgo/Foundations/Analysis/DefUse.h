@@ -162,7 +162,7 @@
 //   * Dead code elimination (layer 1): a value with an empty use list, from
 //     an instruction without side effects, can be deleted. Deleting it may
 //     empty its operands' lists too, so push those on a worklist.
-//   * Constant propagation, SCCP (layer 2): when a value becomes a known
+//   * Constant propagation, SCCP (layer 3): when a value becomes a known
 //     constant, only its users need to be looked at again.
 //   * Copy propagation and simplification: when an instruction simplifies
 //     to an existing value, RAUW it with that value.

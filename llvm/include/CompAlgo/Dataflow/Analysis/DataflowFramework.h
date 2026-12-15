@@ -8,8 +8,8 @@
 //
 // A dataflow framework: one solver shared by many analyses. Liveness,
 // reaching definitions, available expressions and very busy expressions
-// (this layer) are each a short client of it: they say what their facts are and what each block
-// does to them, and the solver does the rest.
+// (this layer) are each a short client of it: they say what their facts
+// are and what each block does to them, and the solver does the rest.
 //
 // Layer 0 already solved one dataflow problem by hand: dominators
 // (DominatorsIterative.h), with a round-robin loop written just for them.
@@ -158,7 +158,7 @@
 //     problems where each fact is created or destroyed regardless of the
 //     others. Constant propagation does not fit: whether `x = y + z` is
 //     constant depends on what y and z are, and the lattice of a value is
-//     not a set of bits. SCCP (later in this layer) uses its own solver.
+//     not a set of bits. SCCP (layer 3) uses its own solver.
 //   * Facts are computed only at block boundaries. A client that needs
 //     them before each instruction walks the block itself, starting from
 //     In (forward) or Out (backward).

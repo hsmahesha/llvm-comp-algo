@@ -135,7 +135,7 @@
 //     matters, and only fully anticipated expressions count.
 //   * Loops: an expression computed in a loop body is not very busy before
 //     the loop, because the path that runs the loop zero times skips it.
-//     Moving it out of the loop is LICM's job (layer 3), which proves it
+//     Moving it out of the loop is LICM's job (layer 4), which proves it
 //     safe to compute speculatively or guards it.
 //   * Paths that never reach an exit (infinite loops) never fail the "every
 //     path" test, so everything is very busy inside them.
