@@ -67,6 +67,7 @@ add_llvm_library(CompAlgo MODULE
   Dependence/Analysis/Dependences.cpp
   Dependence/Transforms/DistributionFusion.cpp
   Dependence/Transforms/LoopInterchange.cpp
+  Dependence/Transforms/Unrolling.cpp
 
   PLUGIN_TOOL opt
 )

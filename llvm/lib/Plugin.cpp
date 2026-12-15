@@ -38,6 +38,7 @@
 #include "CompAlgo/Dependence/Analysis/Dependences.h"
 #include "CompAlgo/Dependence/Transforms/DistributionFusion.h"
 #include "CompAlgo/Dependence/Transforms/LoopInterchange.h"
+#include "CompAlgo/Dependence/Transforms/Unrolling.h"
 #include "CompAlgo/Essentials/Analysis/NaturalLoops.h"
 #include "CompAlgo/Essentials/Analysis/PostDominators.h"
 #include "CompAlgo/Essentials/Transforms/SimpleConstProp.h"

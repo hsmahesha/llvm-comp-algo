@@ -90,6 +90,7 @@ FUNCTION_PASS("strength-reduction", StrengthReductionPass())
 FUNCTION_PASS("interchange-loops", LoopInterchangePass())
 FUNCTION_PASS("distribute-loops", LoopDistributionPass())
 FUNCTION_PASS("fuse-loops", LoopFusionPass())
+FUNCTION_PASS("unroll-loops", LoopUnrollingPass())
 #undef FUNCTION_PASS
 
 #ifndef MODULE_PASS
