@@ -270,7 +270,8 @@ Value *emitBounds(IRBuilder<> &B, ArrayRef<Bound> Bs, bool Lower,
 } // namespace
 
 bool transformNest(const LoopNest &N, const IntMatrix &T,
-                   const InductionVariables &IV, std::string &Why) {
+                   const InductionVariables &IV, std::string &Why,
+                   SmallVectorImpl<BasicBlock *> *NewLatches) {
   std::optional<NestShape> S = checkShape(N, IV, Why);
   if (!S)
     return false;
@@ -386,6 +387,8 @@ bool transformNest(const LoopNest &N, const IntMatrix &T,
   for (unsigned K = 0; K < Depth; ++K)
     if (isa<Instruction>(X[K]) && !isa<PHINode>(X[K]))
       X[K]->setName(N.Names[K]);
+  if (NewLatches)
+    NewLatches->assign(Latch.begin(), Latch.end());
   return true;
 }
 

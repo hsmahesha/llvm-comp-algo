@@ -68,6 +68,7 @@
 #include "CompAlgo/Sparse/Transforms/SCCP.h"
 #include "CompAlgo/Unimodular/Analysis/IterationSpace.h"
 #include "CompAlgo/Unimodular/Transforms/UnimodularTransform.h"
+#include "CompAlgo/Unimodular/Transforms/Wavefront.h"
 #include "CompAlgo/Vectorization/Transforms/LoopVectorizer.h"
 #include "CompAlgo/Vectorization/Transforms/SLPVectorizer.h"
 

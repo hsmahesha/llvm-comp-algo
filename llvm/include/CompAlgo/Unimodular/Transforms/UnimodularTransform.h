@@ -99,6 +99,10 @@
 #include "llvm/IR/PassManager.h"
 #include <string>
 
+namespace llvm {
+class BasicBlock;
+} // namespace llvm
+
 namespace compalgo {
 
 struct LoopNest;
@@ -109,9 +113,12 @@ bool isLegalTransform(const LoopNest &N, const IntMatrix &T);
 
 /// Sections 3 and 4: replaces the nest \p N by its transformation by \p T.
 /// Returns false, with the reason in \p Why, if \p N's shape is not
-/// handled (section 5). Does not check legality.
-bool transformNest(const LoopNest &N, const IntMatrix &T,
-                   const InductionVariables &IV, std::string &Why);
+/// handled (section 5). Does not check legality. \p NewLatches, if given,
+/// receives the new loops' latches, outermost first.
+bool transformNest(
+    const LoopNest &N, const IntMatrix &T, const InductionVariables &IV,
+    std::string &Why,
+    llvm::SmallVectorImpl<llvm::BasicBlock *> *NewLatches = nullptr);
 
 /// Applies \p T to every perfect nest of its depth where it is legal:
 /// `opt -passes='unimodular-transform<1 0;1 1>'`.

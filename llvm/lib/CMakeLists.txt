@@ -77,6 +77,7 @@ add_llvm_library(CompAlgo MODULE
   Unimodular/Analysis/IntMatrix.cpp
   Unimodular/Analysis/IterationSpace.cpp
   Unimodular/Transforms/UnimodularTransform.cpp
+  Unimodular/Transforms/Wavefront.cpp
 
   PLUGIN_TOOL opt
 )
