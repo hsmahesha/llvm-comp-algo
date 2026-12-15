@@ -32,6 +32,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "CompAlgo/Essentials/Analysis/NaturalLoops.h"
+#include "CompAlgo/Essentials/Analysis/PostDominators.h"
 #include "CompAlgo/Foundations/Analysis/DFSOrder.h"
 #include "CompAlgo/Foundations/Analysis/DefUse.h"
 #include "CompAlgo/Foundations/Analysis/DomTree.h"

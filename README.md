@@ -88,6 +88,7 @@ optimizations reach for, built directly on layer 0.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Natural loops | analysis | `print<natural-loops>` | back edges by dominance, loop body by a backward walk, loop nest and depth, latches, exits, preheaders, reducible vs irreducible CFGs | [NaturalLoops.h](llvm/include/CompAlgo/Essentials/Analysis/NaturalLoops.h) |
+| Post-dominators | analysis | `print<post-dom>` | post-dominance, reverse CFG, virtual exit node, infinite loops and blocks that never exit, reusing dominator code through GraphTraits, single-entry single-exit regions | [PostDominators.h](llvm/include/CompAlgo/Essentials/Analysis/PostDominators.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

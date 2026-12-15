@@ -27,6 +27,7 @@ add_llvm_library(CompAlgo MODULE
 
   # Layer 1, Essentials.
   Essentials/Analysis/NaturalLoops.cpp
+  Essentials/Analysis/PostDominators.cpp
 
   PLUGIN_TOOL opt
 )
