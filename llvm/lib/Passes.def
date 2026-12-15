@@ -87,6 +87,7 @@ FUNCTION_PASS("lazy-code-motion", LazyCodeMotionPass())
 FUNCTION_PASS("partition-value-numbering", PartitionValueNumberingPass())
 FUNCTION_PASS("loop-invariant-code-motion", LICMPass())
 FUNCTION_PASS("strength-reduction", StrengthReductionPass())
+FUNCTION_PASS("interchange-loops", LoopInterchangePass())
 #undef FUNCTION_PASS
 
 #ifndef MODULE_PASS

@@ -36,6 +36,7 @@
 #include "CompAlgo/Dataflow/Analysis/ReachingDefs.h"
 #include "CompAlgo/Dataflow/Analysis/VeryBusyExprs.h"
 #include "CompAlgo/Dependence/Analysis/Dependences.h"
+#include "CompAlgo/Dependence/Transforms/LoopInterchange.h"
 #include "CompAlgo/Essentials/Analysis/NaturalLoops.h"
 #include "CompAlgo/Essentials/Analysis/PostDominators.h"
 #include "CompAlgo/Essentials/Transforms/SimpleConstProp.h"

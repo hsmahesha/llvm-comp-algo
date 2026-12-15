@@ -164,6 +164,7 @@ forbids: the legality question behind every loop transformation.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Dependence analysis | analysis | `print<dependence>` | flow, anti and output dependences, iteration vectors, distance and direction vectors, loop-carried vs loop-independent, subscripts as affine functions of iteration numbers (from the mini-SCEV), the dependence equation tested subscript by subscript, ZIV, strong SIV (with the trip count bound), weak-zero SIV, GCD test, splitting a leading `*` into `<` `=` `>`, aliasing (identified objects, confused dependences), checked against LLVM's DependenceAnalysis | [Dependences.h](llvm/include/CompAlgo/Dependence/Analysis/Dependences.h) |
+| Loop interchange | transform | `interchange-loops` | row-major layout and stride 1 innermost, legality by swapping direction vector entries (the `(<, >)` example), a stride-counting profitability rule (vs LLVM's cache model), perfect rectangular nests, swapping what the loops count instead of moving them, while and do-while exit tests, tiling as strip-mining plus interchange (explained only) | [LoopInterchange.h](llvm/include/CompAlgo/Dependence/Transforms/LoopInterchange.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
