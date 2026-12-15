@@ -31,9 +31,9 @@
 // ---------------------
 //   * Code hoisting: one computation at a branch instead of one in every
 //     arm (section 6).
-//   * Partial redundancy elimination (PRE): lazy code motion places a
-//     computation where it is anticipated (very busy) and not yet
-//     available. Anticipation tells where it is SAFE to insert; insertion
+//   * Partial redundancy elimination (PRE, layer 4): lazy code motion
+//     places a computation where it is anticipated (very busy) and not
+//     yet available. Anticipation tells where it is SAFE to insert; insertion
 //     at a point where the expression is not anticipated could compute it
 //     on a path that never needed it, which wastes time or, for a
 //     division, can even trap.
@@ -135,7 +135,7 @@
 //     matters, and only fully anticipated expressions count.
 //   * Loops: an expression computed in a loop body is not very busy before
 //     the loop, because the path that runs the loop zero times skips it.
-//     Moving it out of the loop is LICM's job (layer 4), which proves it
+//     Moving it out of the loop is LICM's job (layer 5), which proves it
 //     safe to compute speculatively or guards it.
 //   * Paths that never reach an exit (infinite loops) never fail the "every
 //     path" test, so everything is very busy inside them.

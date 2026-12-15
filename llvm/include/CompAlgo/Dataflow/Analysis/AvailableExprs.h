@@ -152,7 +152,8 @@
 //     `add %y, 1` when %x and %y are equal values. Spotting both is value
 //     numbering (layer 4).
 //   * Fully redundant only: an expression computed on some paths but not
-//     all is not available. Removing those partial redundancies is PRE.
+//     all is not available. Removing those partial redundancies is PRE
+//     (layer 4).
 //   * A store makes the stored value known (`store %a, ptr %x` then
 //     `load %x` is just %a), but `load %x` itself is not available until
 //     some load computes it. Store-to-load forwarding is a separate step.

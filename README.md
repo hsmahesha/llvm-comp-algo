@@ -54,8 +54,9 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination, simple SSA constant propagation | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE, constant propagation) | done |
 | 2 | Dataflow | dataflow framework (gen/kill bitvectors): liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions | | DFS orders (solver order), SSA values and promotable allocas (facts) | done |
 | 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | done |
-| 4 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders), available expressions | planned |
-| 5 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
+| 4 | Redundancy | | local value numbering, dominator-based value numbering (GVN), partial redundancy elimination (lazy code motion); optionally optimistic GVN by partitioning | dominator tree (scoped value numbering), available and very busy expressions and critical edge splitting (PRE), SCCP's optimism (partitioning GVN) | planned |
+| 5 | Loops | induction variables | loop-invariant code motion (LICM), strength reduction | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | planned |
+| 6 | Later | | inlining | the call graph, everything before | planned |
 
 Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
 MLIR track. Each layer below gets its own table once its first algorithm
