@@ -31,6 +31,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "CompAlgo/Dataflow/Analysis/Liveness.h"
 #include "CompAlgo/Essentials/Analysis/NaturalLoops.h"
 #include "CompAlgo/Essentials/Analysis/PostDominators.h"
 #include "CompAlgo/Essentials/Transforms/SimpleConstProp.h"

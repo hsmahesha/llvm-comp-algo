@@ -35,6 +35,7 @@ FUNCTION_ANALYSIS("def-use", DefUseAnalysis())
 FUNCTION_ANALYSIS("ssa-dominance", SSADominanceAnalysis())
 FUNCTION_ANALYSIS("natural-loops", NaturalLoopsAnalysis())
 FUNCTION_ANALYSIS("post-dom", PostDominatorsAnalysis())
+FUNCTION_ANALYSIS("liveness", LivenessAnalysis())
 #undef FUNCTION_ANALYSIS
 
 #ifndef FUNCTION_PASS
@@ -54,6 +55,7 @@ FUNCTION_PASS("print<def-use>", DefUsePrinterPass(errs()))
 FUNCTION_PASS("print<ssa-dominance>", SSADominancePrinterPass(errs()))
 FUNCTION_PASS("print<natural-loops>", NaturalLoopsPrinterPass(errs()))
 FUNCTION_PASS("print<post-dom>", PostDominatorsPrinterPass(errs()))
+FUNCTION_PASS("print<liveness>", LivenessPrinterPass(errs()))
 // Transforms.
 FUNCTION_PASS("ssa-construction", SSAConstructionPass(/*Pruned=*/true))
 FUNCTION_PASS("ssa-construction-minimal",

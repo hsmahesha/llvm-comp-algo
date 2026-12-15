@@ -52,7 +52,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 |---|---|---|---|---|---|
 | 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
 | 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination, simple SSA constant propagation | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE, constant propagation) | done |
-| 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | planned |
+| 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | in progress |
 | 3 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders) | planned |
 | 4 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
 
@@ -91,6 +91,16 @@ optimizations reach for, built directly on layer 0.
 | Post-dominators | analysis | `print<post-dom>` | post-dominance, reverse CFG, virtual exit node, infinite loops and blocks that never exit, reusing dominator code through GraphTraits, single-entry single-exit regions | [PostDominators.h](llvm/include/CompAlgo/Essentials/Analysis/PostDominators.h) |
 | Simple SSA dead code elimination | transform | `simple-dce` | dead instructions, side effects, why SSA makes DCE O(1) per value, worklist propagation, duplicate operands, limitations: dead cycles, dead branches, dead stores, mark-sweep and ADCE | [SimpleDCE.h](llvm/include/CompAlgo/Essentials/Transforms/SimpleDCE.h) |
 | Simple SSA constant propagation | transform | `simple-const-prop` | constant folding vs propagation, phis of equal constants, RAUW, worklist without duplicates, limitations: loop-carried constants, never-taken branches, memory, identities, optimistic SCCP | [SimpleConstProp.h](llvm/include/CompAlgo/Essentials/Transforms/SimpleConstProp.h) |
+
+### Layer 2: Dataflow
+
+One solver for many analyses: the gen/kill dataflow framework, its classic
+clients, and the transforms they make possible.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Dataflow framework | analysis (no pass; used by the analyses below) | | facts, In/Out, gen/kill transfer, forward vs backward, may (union) vs must (intersection), boundary and initial values, lattices, monotonicity and termination, worklist order (RPO, postorder), MFP vs MOP, facts on edges for phis | [DataflowFramework.h](llvm/include/CompAlgo/Dataflow/Analysis/DataflowFramework.h) |
+| Liveness | analysis | `print<liveness>` | live-in and live-out, upward-exposed uses, backward may problem, phi operands live-out of the incoming block, per-block dataflow vs per-value backward walk, register allocation | [Liveness.h](llvm/include/CompAlgo/Dataflow/Analysis/Liveness.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
