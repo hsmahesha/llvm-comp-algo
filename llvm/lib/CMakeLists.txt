@@ -69,5 +69,8 @@ add_llvm_library(CompAlgo MODULE
   Dependence/Transforms/LoopInterchange.cpp
   Dependence/Transforms/Unrolling.cpp
 
+  # Layer 8, Vectorization.
+  Vectorization/Transforms/LoopVectorizer.cpp
+
   PLUGIN_TOOL opt
 )

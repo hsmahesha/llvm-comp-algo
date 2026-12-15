@@ -58,7 +58,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 5 | Loops | induction variables as a mini-SCEV (affine recurrences, simple trip counts) | loop-invariant code motion (LICM), strength reduction with linear function test replacement | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | done |
 | 6 | Interprocedural | | inlining (later: call graph analysis, function attribute inference) | SCCs (call graph recursion groups, bottom-up order), SCCP (what inlining enables) | done |
 | 7 | Dependence | dependence analysis from first principles (flow, anti and output dependences, loop-carried vs loop-independent, distance and direction vectors, ZIV, strong SIV and GCD tests) | loop interchange (tiling explained as strip-mining plus interchange), loop distribution and fusion, loop unrolling | induction variables (affine subscripts, trip counts), SCCs (distribution), natural loops and preheaders | done |
-| 8 | Vectorization | | loop vectorization (fixed vector factor 4, reductions, scalar epilogue), SLP vectorization (straight-line code, adjacent stores as seeds) | dependence analysis (legality), loop unrolling (the intuition) | planned |
+| 8 | Vectorization | | loop vectorization (fixed vector factor 4, reductions, scalar epilogue), SLP vectorization (straight-line code, adjacent stores as seeds) | dependence analysis (legality), loop unrolling (the intuition) | in progress |
 
 Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
 MLIR track. Each layer below gets its own table once its first algorithm
@@ -167,6 +167,14 @@ forbids: the legality question behind every loop transformation.
 | Loop interchange | transform | `interchange-loops` | row-major layout and stride 1 innermost, legality by swapping direction vector entries (the `(<, >)` example), a stride-counting profitability rule (vs LLVM's cache model), perfect rectangular nests, swapping what the loops count instead of moving them, while and do-while exit tests, tiling as strip-mining plus interchange (explained only) | [LoopInterchange.h](llvm/include/CompAlgo/Dependence/Transforms/LoopInterchange.h) |
 | Loop distribution and fusion | transform | `distribute-loops`, `fuse-loops` | distribution: the dependence graph of loads and stores, its SCCs (layer 0) in topological order as separate loops, isolating recurrences for vectorization, values between statements (why scalar expansion is needed), cloning and chaining loop copies; fusion: same iterations from the mini-SCEV, fusion-preventing dependences (backward between the bodies) found by analyzing two loops as one, moving one body into the other; how each undoes the other | [DistributionFusion.h](llvm/include/CompAlgo/Dependence/Transforms/DistributionFusion.h) |
 | Loop unrolling | transform | `unroll-loops` | why unroll (overhead, bigger blocks, the step before vectorization), always legal, copying header and body with every exit test kept, removing the tests a known trip count decides (factor divides the count: one straight body; small count: full unrolling, constants folded), remainder loops and runtime unrolling (explained only) | [Unrolling.h](llvm/include/CompAlgo/Dependence/Transforms/Unrolling.h) |
+
+### Layer 8: Vectorization
+
+Doing four iterations, or four statements, with one SIMD instruction.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Loop vectorization | transform | `vectorize-loops` | widening by a fixed factor of 4, legality from dependences (distance at least 4, lexically forward vs backward), runtime alias checks (named), uniform vs per-lane values, splats, the IV as a vector, consecutive and uniform accesses (gathers, scatters and if-conversion named), integer add reductions with a vector phi and a horizontal reduce, why float reductions need fast-math, scans are not reductions, the original loop kept as the scalar epilogue | [LoopVectorizer.h](llvm/include/CompAlgo/Vectorization/Transforms/LoopVectorizer.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
