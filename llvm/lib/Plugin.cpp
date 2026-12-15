@@ -31,6 +31,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "CompAlgo/Dataflow/Analysis/AvailableExprs.h"
 #include "CompAlgo/Dataflow/Analysis/Liveness.h"
 #include "CompAlgo/Dataflow/Analysis/ReachingDefs.h"
 #include "CompAlgo/Essentials/Analysis/NaturalLoops.h"

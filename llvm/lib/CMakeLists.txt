@@ -34,6 +34,7 @@ add_llvm_library(CompAlgo MODULE
   Essentials/Transforms/SimpleDCE.cpp
 
   # Layer 2, Dataflow.
+  Dataflow/Analysis/AvailableExprs.cpp
   Dataflow/Analysis/DataflowFramework.cpp
   Dataflow/Analysis/Liveness.cpp
   Dataflow/Analysis/ReachingDefs.cpp
