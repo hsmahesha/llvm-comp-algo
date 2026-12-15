@@ -55,7 +55,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 2 | Dataflow | dataflow framework (gen/kill bitvectors): liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions | | DFS orders (solver order), SSA values and promotable allocas (facts) | done |
 | 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | done |
 | 4 | Redundancy | | local value numbering, dominator-based value numbering (GVN), partial redundancy elimination (lazy code motion); optionally optimistic GVN by partitioning | dominator tree (scoped value numbering), available and very busy expressions and critical edge splitting (PRE), SCCP's optimism (partitioning GVN) | done |
-| 5 | Loops | induction variables | loop-invariant code motion (LICM), strength reduction | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | planned |
+| 5 | Loops | induction variables as a mini-SCEV (affine recurrences, simple trip counts) | loop-invariant code motion (LICM), strength reduction with linear function test replacement | natural loops and preheaders, critical edge splitting, SCCs (induction variables), PRE (what LICM adds to it) | in progress |
 | 6 | Later | | inlining | the call graph, everything before | planned |
 
 Further out: backend topics, starting with leaving SSA (out-of-SSA), and an
@@ -134,6 +134,15 @@ redundancies with lazy code motion.
 | Dominator-based value numbering | transform | `dom-value-numbering` | preorder walk of the dominator tree, scoped hash table with an undo log, why a leader must dominate, meaningless and redundant phis, pessimistic loop phis (vs optimistic GVN), why dominance is not enough for memory (straight-edge rule), what is left for PRE, EarlyCSE | [DominatorValueNumbering.h](llvm/include/CompAlgo/Redundancy/Transforms/DominatorValueNumbering.h) |
 | PRE by lazy code motion | transform | `lazy-code-motion` | partial redundancy, safety as anticipation (very busy), Earliest and Later equations on edges, Later on the layer 2 framework with EdgeGen, busy vs lazy placement, critical edge splitting, temporaries then SSA construction (layer 0) for the phis, poison flags across copies, do-while vs while loops (vs LICM), definite-assignment self-check | [LazyCodeMotion.h](llvm/include/CompAlgo/Redundancy/Transforms/LazyCodeMotion.h) |
 | Optimistic GVN by partitioning | transform | `partition-value-numbering` | pessimistic vs optimistic (as in SCCP), congruence classes, partition refinement to the coarsest consistent partition, phis keyed by block, loop counters proved equal, dominating leaders, O(n^2) rescan vs Hopcroft O(n log n), structural limits (no folding or identities) vs hashing, NewGVN | [PartitionValueNumbering.h](llvm/include/CompAlgo/Redundancy/Transforms/PartitionValueNumbering.h) |
+
+### Layer 5: Loops
+
+Classic loop optimizations on natural loops: moving invariant code out,
+describing induction variables, and making them cheaper.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Loop-invariant code motion | transform | `loop-invariant-code-motion` | invariance on SSA, one reverse-postorder sweep for chains, speculation: cannot trap vs guaranteed to execute (dominates every exit), while vs do-while, LICM vs PRE, loads without alias analysis, making a preheader, canonical loop form and LCSSA, inner loops first, why hoisting keeps poison flags | [LICM.h](llvm/include/CompAlgo/Loops/Transforms/LICM.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

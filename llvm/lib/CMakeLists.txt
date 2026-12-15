@@ -55,5 +55,8 @@ add_llvm_library(CompAlgo MODULE
   Redundancy/Transforms/LazyCodeMotion.cpp
   Redundancy/Transforms/PartitionValueNumbering.cpp
 
+  # Layer 5, Loops.
+  Loops/Transforms/LICM.cpp
+
   PLUGIN_TOOL opt
 )
