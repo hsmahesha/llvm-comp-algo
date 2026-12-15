@@ -1,8 +1,9 @@
 ; RUN: opt -load-pass-plugin=%compalgo_plugin \
-; RUN:   -passes=fold-range-checks,sparse-cond-const-prop -S %s | FileCheck %s
+; RUN:   -passes=fold-range-checks,sparse-cond-const-prop,clean-cfg -S %s \
+; RUN:   | FileCheck %s
 
-; SCCP runs after, to show the branches to @abort go away; the empty
-; blocks left behind are CFG simplification's job.
+; SCCP runs after, to show the branches to @abort go away, and clean-cfg
+; (layer 1) to remove the empty blocks left behind.
 
 declare void @abort()
 
@@ -16,10 +17,7 @@ declare void @abort()
 ; CHECK-NEXT:  header:
 ; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %ok ]
 ; CHECK-NEXT:    %c = icmp slt i64 %i, 100
-; CHECK-NEXT:    br i1 %c, label %body, label %exit
-; CHECK-EMPTY:
-; CHECK-NEXT:  body:
-; CHECK-NEXT:    br label %ok
+; CHECK-NEXT:    br i1 %c, label %ok, label %exit
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  ok:
 ; CHECK-NEXT:    %p = getelementptr inbounds i32, ptr %A, i64 %i
@@ -108,15 +106,12 @@ exit:
 ; CHECK-NEXT:    br label %header
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  header:
-; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %ok ]
+; CHECK-NEXT:    %i = phi i64 [ 0, %entry ], [ %i.next, %body ]
 ; CHECK-NEXT:    %c = icmp slt i64 %i, 98
 ; CHECK-NEXT:    br i1 %c, label %body, label %exit
 ; CHECK-EMPTY:
 ; CHECK-NEXT:  body:
 ; CHECK-NEXT:    %j = add i64 %i, 1
-; CHECK-NEXT:    br label %ok
-; CHECK-EMPTY:
-; CHECK-NEXT:  ok:
 ; CHECK-NEXT:    %p = getelementptr inbounds i32, ptr %A, i64 %j
 ; CHECK-NEXT:    store i32 3, ptr %p, align 4
 ; CHECK-NEXT:    %i.next = add i64 %i, 2

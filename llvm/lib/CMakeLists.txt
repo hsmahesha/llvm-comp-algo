@@ -30,6 +30,7 @@ add_llvm_library(CompAlgo MODULE
   Essentials/Analysis/PostDominators.cpp
 
   # Transforms.
+  Essentials/Transforms/CleanCFG.cpp
   Essentials/Transforms/SimpleConstProp.cpp
   Essentials/Transforms/SimpleDCE.cpp
 
@@ -48,6 +49,7 @@ add_llvm_library(CompAlgo MODULE
   # Transforms.
   Sparse/Transforms/ADCE.cpp
   Sparse/Transforms/FoldRangeChecks.cpp
+  Sparse/Transforms/JumpThreading.cpp
   Sparse/Transforms/SCCP.cpp
 
   # Layer 4, Redundancy.

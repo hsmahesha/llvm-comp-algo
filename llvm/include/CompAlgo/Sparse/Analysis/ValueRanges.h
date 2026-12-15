@@ -61,8 +61,9 @@
 //   body:    %i.next = add %i, 1     %i here is [0, 100] & [min, 99]
 //                                    = [0, 99], so %i.next is [1, 100]
 //
-// The same goes for the false edge with the inverse predicate, and for a
-// phi's incoming value along its edge. LLVM's LazyValueInfo looks for
+// The same goes for the false edge with the inverse predicate, for a
+// phi's incoming value along its edge, and for the condition itself
+// (below `br %c, A, B`, %c is true in A). LLVM's LazyValueInfo looks for
 // conditions on dominating edges the same way. (An *e-SSA* form gives each
 // refined use its own name, a pi-node, so a sparse solver could do this;
 // this one is not sparse, section 5.)
@@ -124,8 +125,10 @@
 
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
+#include "llvm/IR/InstrTypes.h"
 #include "llvm/IR/PassManager.h"
 #include <cstdint>
+#include <optional>
 
 namespace llvm {
 class BasicBlock;
@@ -155,6 +158,11 @@ struct Range {
   bool operator!=(const Range &O) const { return !(*this == O); }
 };
 
+/// Section 2: the integer compare \p Pred of values in \p A and \p B:
+/// true, false, or either (nullopt).
+std::optional<bool> decideCompare(llvm::CmpInst::Predicate Pred, Range A,
+                                  Range B);
+
 class ValueRanges {
 public:
   explicit ValueRanges(llvm::Function &F);
@@ -163,6 +171,15 @@ public:
   Range get(const llvm::Value *V) const;
   /// Section 3: the range of operand \p V as used by \p User.
   Range getAt(llvm::Value *V, const llvm::Instruction *User) const;
+  /// Section 3: the range of \p V along the edge \p From -> \p To.
+  Range getOnEdge(llvm::Value *V, const llvm::BasicBlock *From,
+                  const llvm::BasicBlock *To) const {
+    return refine(V, get(V), From, To);
+  }
+  bool isExecutable(const llvm::BasicBlock *From,
+                    const llvm::BasicBlock *To) const {
+    return ExecutableEdges.contains({From, To});
+  }
   bool isExecutable(const llvm::BasicBlock *BB) const {
     return Executable.contains(BB);
   }

@@ -159,6 +159,10 @@ Range binary(const BinaryOperator &BO, Range A, Range B) {
 
 } // namespace
 
+std::optional<bool> decideCompare(CmpInst::Predicate Pred, Range A, Range B) {
+  return decide(Pred, A, B);
+}
+
 //===----------------------------------------------------------------------===//
 // The lattice (section 1)
 //===----------------------------------------------------------------------===//
@@ -210,6 +214,11 @@ static Range applyEdge(const ValueRanges &VR, Value *V, Range R,
   auto *Br = dyn_cast<CondBrInst>(P->getTerminator());
   if (!Br || Br->getSuccessor(0) == Br->getSuccessor(1))
     return R;
+  // The branch condition itself: true on one edge, false on the other.
+  if (Br->getCondition() == V) {
+    int64_t B = Br->getSuccessor(0) == S;
+    return R.intersect(Range::of(B, B));
+  }
   auto *Cmp = dyn_cast<ICmpInst>(Br->getCondition());
   if (!Cmp)
     return R;
