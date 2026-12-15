@@ -51,7 +51,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | Layer | Theme | Analyses | Transforms | Builds on | Status |
 |---|---|---|---|---|---|
 | 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
-| 1 | Structure and simple SSA cleanup | natural loops, post-dominators | simple SSA dead code elimination | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE) | planned |
+| 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE) | in progress |
 | 2 | Dataflow and control dependence | dataflow framework: liveness, reaching definitions (def-use without SSA), available expressions; control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | dominance frontiers on the reverse CFG (control dependence), def-use worklists (SCCP) | planned |
 | 3 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders) | planned |
 | 4 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
@@ -79,6 +79,15 @@ later analysis and optimization uses.
 | SSA def-use chains | analysis | `print<def-use>` | use-def vs def-use, why SSA makes them linear, Value/User/Use, use lists, RAUW, phi uses on incoming edges | [DefUse.h](llvm/include/CompAlgo/Foundations/Analysis/DefUse.h) |
 | SSA dominance check | analysis | `print<ssa-dominance>` | strict SSA, every def dominates its uses, phi uses at the end of incoming blocks, same-block order, unreachable code, what the IR verifier checks | [SSADominance.h](llvm/include/CompAlgo/Foundations/Analysis/SSADominance.h) |
 | Critical edge splitting | transform | `split-critical-edges` | critical edges, placing code on an edge, the lost-copy problem, updating phis, multi-edges, effect on dominators | [CriticalEdgeSplitting.h](llvm/include/CompAlgo/Foundations/Transforms/CriticalEdgeSplitting.h) |
+
+### Layer 1: Essentials
+
+Loops, post-dominators and the first SSA cleanup: the tools most
+optimizations reach for, built directly on layer 0.
+
+| Algorithm | Kind | Pass | Concepts | Source |
+|---|---|---|---|---|
+| Natural loops | analysis | `print<natural-loops>` | back edges by dominance, loop body by a backward walk, loop nest and depth, latches, exits, preheaders, reducible vs irreducible CFGs | [NaturalLoops.h](llvm/include/CompAlgo/Essentials/Analysis/NaturalLoops.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

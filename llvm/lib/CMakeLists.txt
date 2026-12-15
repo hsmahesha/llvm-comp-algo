@@ -25,5 +25,8 @@ add_llvm_library(CompAlgo MODULE
   Foundations/Transforms/CriticalEdgeSplitting.cpp
   Foundations/Transforms/SSAConstruction.cpp
 
+  # Layer 1, Essentials.
+  Essentials/Analysis/NaturalLoops.cpp
+
   PLUGIN_TOOL opt
 )
