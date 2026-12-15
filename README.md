@@ -118,6 +118,7 @@ prerequisite of aggressive DCE.
 | Algorithm | Kind | Pass | Concepts | Source |
 |---|---|---|---|---|
 | Control dependence | analysis | `print<control-dependence>` | branches that decide whether a block runs, post-dominance, reverse dominance frontier (reusing layer 0 and 1 code), the Ferrante-Ottenstein-Warren edge walk, non-transitivity, loops controlling themselves, not a dataflow problem, infinite loops, uses: ADCE, if-conversion, PDG, GPU divergence | [ControlDependence.h](llvm/include/CompAlgo/Sparse/Analysis/ControlDependence.h) |
+| Aggressive dead code elimination (ADCE) | transform | `aggressive-dce` | pessimistic vs optimistic, mark and sweep, roots, strong liveness vs liveness (why not gen/kill), control dependence keeps useful branches, live phis keep their incoming edges, dead branches to a successor, forward progress and `mustprogress`, infinite loops, dead cycles and dead branches removed | [ADCE.h](llvm/include/CompAlgo/Sparse/Transforms/ADCE.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

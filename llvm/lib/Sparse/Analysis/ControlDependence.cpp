@@ -90,8 +90,9 @@ static void verify(const ControlDependence &Ours, const PostDomTree &PDT,
     BasicBlock *Stop = PDT.getIPDom(&X); // Null: the virtual exit.
     for (BasicBlock *S : successors(&X)) {
       // An edge into code that never exits counts for nothing (section 7);
-      // an edge to a post-dominator of X decides nothing.
-      if (!PDT.reachesExit(S) || PDT.postDominates(S, &X))
+      // an edge to a strict post-dominator of X decides nothing. (Not
+      // "post-dominator": a self-loop X -> X does decide, section 4.)
+      if (!PDT.reachesExit(S) || (S != &X && PDT.postDominates(S, &X)))
         continue;
       for (BasicBlock *Y = S; Y != Stop; Y = PDT.getIPDom(Y))
         Walk[Y].insert(&X);

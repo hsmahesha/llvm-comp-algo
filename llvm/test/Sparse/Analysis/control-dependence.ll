@@ -98,6 +98,21 @@ join:
   ret void
 }
 
+; A self-loop: the block's own branch decides whether it runs again, so it
+; is control dependent on itself.
+; CHECK-LABEL: Control dependence for function 'self_loop':
+; CHECK-NEXT:    %entry: none
+; CHECK-NEXT:    %loop: %loop
+; CHECK-NEXT:    %exit: none
+define void @self_loop(i1 %c) {
+entry:
+  br label %loop
+loop:
+  br i1 %c, label %loop, label %exit
+exit:
+  ret void
+}
+
 ; A loop with a break: the header's condition decides whether the break
 ; test runs; the break test decides whether the latch runs, and so whether
 ; the header runs again. Neither block depends on itself any more: going

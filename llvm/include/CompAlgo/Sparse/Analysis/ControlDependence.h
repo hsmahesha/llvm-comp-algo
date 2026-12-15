@@ -73,17 +73,25 @@
 // 4. METHOD 2: WALKING UP FROM EACH EDGE
 // --------------------------------------
 // The original algorithm of Ferrante et al. looks at each CFG edge
-// X -> S where S does not post-dominate X (so X really branches), and
-// walks up the post-dominator tree:
+// X -> S where S does not STRICTLY post-dominate X (so X really branches),
+// and walks up the post-dominator tree:
 //
 //   Y = S
 //   while Y != ipdom(X):
 //     mark Y control dependent on X
 //     Y = ipdom(Y)
 //
-// The blocks on the way post-dominate S but not X: exactly section 1. This
-// method also tells WHICH edge of X controls Y, i.e. on which outcome of
-// the branch Y runs. Uses like if-conversion need that label; ADCE does
+// The blocks on the way post-dominate S but do not strictly post-dominate
+// X: exactly section 1.
+//
+// Mind the word "strictly". A self-loop X -> X has S = X, and X
+// post-dominates itself, but not strictly: the walk starts at X and marks
+// X control dependent on itself, as section 1 says it should (its branch
+// decides whether it runs again). Skipping every S that post-dominates X
+// would miss it.
+//
+// This method also tells WHICH edge of X controls Y, i.e. on which outcome
+// of the branch Y runs. Uses like if-conversion need that label; ADCE does
 // not. ControlDependence.cpp runs this method as the self-check.
 //
 // 5. WORKED EXAMPLE
@@ -96,7 +104,7 @@
 //
 // %join post-dominates every block, so ipdom is %join for all others.
 //
-//   edge             S post-dominates X?   walk from S up to ipdom(X)
+//   edge             S strictly pdom X?    walk from S up to ipdom(X)
 //   entry -> then    no                    then          (stop at join)
 //   entry -> else    no                    else          (stop at join)
 //   then  -> inner   no                    inner         (stop at join)

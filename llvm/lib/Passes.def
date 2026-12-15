@@ -74,6 +74,7 @@ FUNCTION_PASS("ssa-construction-minimal",
 FUNCTION_PASS("split-critical-edges", CriticalEdgeSplittingPass())
 FUNCTION_PASS("simple-const-prop", SimpleConstPropPass())
 FUNCTION_PASS("simple-dce", SimpleDCEPass())
+FUNCTION_PASS("aggressive-dce", ADCEPass())
 #undef FUNCTION_PASS
 
 // NOLINTEND

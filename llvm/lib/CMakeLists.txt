@@ -44,5 +44,8 @@ add_llvm_library(CompAlgo MODULE
   # Layer 3, Sparse.
   Sparse/Analysis/ControlDependence.cpp
 
+  # Transforms.
+  Sparse/Transforms/ADCE.cpp
+
   PLUGIN_TOOL opt
 )
