@@ -46,6 +46,7 @@ add_llvm_library(CompAlgo MODULE
 
   # Transforms.
   Sparse/Transforms/ADCE.cpp
+  Sparse/Transforms/SCCP.cpp
 
   PLUGIN_TOOL opt
 )

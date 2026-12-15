@@ -53,6 +53,7 @@
 #include "CompAlgo/Foundations/Transforms/SSAConstruction.h"
 #include "CompAlgo/Sparse/Analysis/ControlDependence.h"
 #include "CompAlgo/Sparse/Transforms/ADCE.h"
+#include "CompAlgo/Sparse/Transforms/SCCP.h"
 
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Plugins/PassPlugin.h"

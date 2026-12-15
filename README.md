@@ -53,7 +53,7 @@ lives in [`llvm/`](llvm); an `mlir/` track may follow.
 | 0 | Foundations | DFS orderings, edge classification, SCCs, dominators, dominator tree, dominance frontiers, def-use chains, SSA dominance check | SSA construction, critical edge splitting | the CFG | done |
 | 1 | Essentials | natural loops, post-dominators | simple SSA dead code elimination, simple SSA constant propagation | dominator tree and back edges (loops), dominators on the reverse CFG (post-dominators), def-use chains (DCE, constant propagation) | done |
 | 2 | Dataflow | dataflow framework (gen/kill bitvectors): liveness, reaching definitions (def-use without SSA), available expressions, very busy expressions | | DFS orders (solver order), SSA values and promotable allocas (facts) | done |
-| 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | in progress |
+| 3 | Sparse | control dependence | aggressive DCE, sparse conditional constant propagation (SCCP) | post-dominators and dominance frontiers on the reverse CFG (control dependence), def-use chains (sparse worklists), liveness and constant propagation (what the optimistic versions improve on) | done |
 | 4 | Redundancy and loops | | local value numbering, dominator-based GVN, loop-invariant code motion (LICM) | dominator tree, natural loops, critical edge splitting (preheaders), available expressions | planned |
 | 5 | Later | induction variables | strength reduction, inlining | loops, SCCP | planned |
 
@@ -119,6 +119,7 @@ prerequisite of aggressive DCE.
 |---|---|---|---|---|
 | Control dependence | analysis | `print<control-dependence>` | branches that decide whether a block runs, post-dominance, reverse dominance frontier (reusing layer 0 and 1 code), the Ferrante-Ottenstein-Warren edge walk, non-transitivity, loops controlling themselves, not a dataflow problem, infinite loops, uses: ADCE, if-conversion, PDG, GPU divergence | [ControlDependence.h](llvm/include/CompAlgo/Sparse/Analysis/ControlDependence.h) |
 | Aggressive dead code elimination (ADCE) | transform | `aggressive-dce` | pessimistic vs optimistic, mark and sweep, roots, strong liveness vs liveness (why not gen/kill), control dependence keeps useful branches, live phis keep their incoming edges, dead branches to a successor, forward progress and `mustprogress`, infinite loops, dead cycles and dead branches removed | [ADCE.h](llvm/include/CompAlgo/Sparse/Transforms/ADCE.h) |
+| Sparse conditional constant propagation (SCCP) | transform | `sparse-cond-const-prop` | three-level lattice and meet, optimistic vs pessimistic, executable edges, two worklists (CFG and SSA), phis meet only executable edges, why both at once beats separate passes, why not gen/kill, folding branches and deleting never-executed blocks, limitations: undef, identities, memory, ranges, ipsccp | [SCCP.h](llvm/include/CompAlgo/Sparse/Transforms/SCCP.h) |
 
 Transforms are run like any opt pass and their output is IR:
 
