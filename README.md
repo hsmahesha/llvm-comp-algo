@@ -101,6 +101,7 @@ clients, and the transforms they make possible.
 |---|---|---|---|---|
 | Dataflow framework | analysis (no pass; used by the analyses below) | | facts, In/Out, gen/kill transfer, forward vs backward, may (union) vs must (intersection), boundary and initial values, lattices, monotonicity and termination, worklist order (RPO, postorder), MFP vs MOP, facts on edges for phis | [DataflowFramework.h](llvm/include/CompAlgo/Dataflow/Analysis/DataflowFramework.h) |
 | Liveness | analysis | `print<liveness>` | live-in and live-out, upward-exposed uses, backward may problem, phi operands live-out of the incoming block, per-block dataflow vs per-value backward walk, register allocation | [Liveness.h](llvm/include/CompAlgo/Dataflow/Analysis/Liveness.h) |
+| Reaching definitions | analysis | `print<reaching-defs>` | definitions and uses of non-SSA variables (promotable allocas), downward-exposed definitions, forward may problem, uninitialized entry definitions, use-def and def-use chains, several reaching definitions where SSA puts a phi, D x U chains vs SSA | [ReachingDefs.h](llvm/include/CompAlgo/Dataflow/Analysis/ReachingDefs.h) |
 
 Transforms are run like any opt pass and their output is IR:
 

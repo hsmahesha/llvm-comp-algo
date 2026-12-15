@@ -259,10 +259,18 @@
 #include "llvm/IR/PassManager.h"
 
 namespace llvm {
+class AllocaInst;
 class Function;
 } // namespace llvm
 
 namespace compalgo {
+
+/// True if \p AI behaves like a plain variable (section 2): a single-value
+/// alloca used only by non-volatile loads of, and stores to, exactly its
+/// type. Anything else (a call, pointer arithmetic, the address being
+/// stored somewhere) lets the address escape. Reaching definitions
+/// (layer 2) uses the same rule to decide what a variable is.
+bool isPromotableAlloca(const llvm::AllocaInst *AI);
 
 /// Promotes promotable allocas to SSA values with phi nodes. With Pruned
 /// set (`opt -passes=ssa-construction`) phis are placed only where the

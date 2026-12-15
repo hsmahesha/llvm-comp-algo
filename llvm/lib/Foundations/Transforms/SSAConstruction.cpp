@@ -47,6 +47,28 @@ using namespace llvm;
 
 namespace compalgo {
 
+bool isPromotableAlloca(const AllocaInst *AI) {
+  if (AI->isArrayAllocation())
+    return false;
+  Type *Ty = AI->getAllocatedType();
+  for (const User *U : AI->users()) {
+    if (const auto *LI = dyn_cast<LoadInst>(U)) {
+      if (LI->isVolatile() || LI->getType() != Ty)
+        return false;
+      continue;
+    }
+    if (const auto *SI = dyn_cast<StoreInst>(U)) {
+      // Only stores *into* the alloca; storing its address lets it escape.
+      if (SI->isVolatile() || SI->getValueOperand() == AI ||
+          SI->getValueOperand()->getType() != Ty)
+        return false;
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
 namespace {
 
 /// One promotable alloca, i.e. one source variable.
@@ -88,35 +110,10 @@ private:
   // Section 2: which allocas can be promoted.
   //===--------------------------------------------------------------------===//
 
-  /// A single-value alloca used only by non-volatile loads of, and stores
-  /// to, exactly its type. Anything else (a call, pointer arithmetic, the
-  /// address being stored somewhere) lets the address escape.
-  static bool isPromotable(const AllocaInst *AI) {
-    if (AI->isArrayAllocation())
-      return false;
-    Type *Ty = AI->getAllocatedType();
-    for (const User *U : AI->users()) {
-      if (const auto *LI = dyn_cast<LoadInst>(U)) {
-        if (LI->isVolatile() || LI->getType() != Ty)
-          return false;
-        continue;
-      }
-      if (const auto *SI = dyn_cast<StoreInst>(U)) {
-        // Only stores *into* the alloca; storing its address lets it escape.
-        if (SI->isVolatile() || SI->getValueOperand() == AI ||
-            SI->getValueOperand()->getType() != Ty)
-          return false;
-        continue;
-      }
-      return false;
-    }
-    return true;
-  }
-
   void findPromotableAllocas() {
     for (Instruction &I : F.getEntryBlock()) {
       auto *AI = dyn_cast<AllocaInst>(&I);
-      if (!AI || !isPromotable(AI))
+      if (!AI || !isPromotableAlloca(AI))
         continue;
       VarIndex[AI] = Vars.size();
       Variable &Var = Vars.emplace_back();
